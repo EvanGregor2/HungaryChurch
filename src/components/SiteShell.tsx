@@ -48,13 +48,18 @@ export function SiteShell({
 
   const switchLangHref = (targetLang: Language) => {
     const segments = pathname.split("/").filter(Boolean);
-    if (segments.length <= 1) return `/${targetLang}`;
+    if (segments.length === 0) {
+      return targetLang === "hu" ? "/" : `/${targetLang}`;
+    }
+    if (segments.length === 1 && (segments[0] === "hu" || segments[0] === "en" || segments[0] === "pl")) {
+      return targetLang === "hu" ? "/" : `/${targetLang}`;
+    }
     return `/${targetLang}/${segments.slice(1).join("/")}`;
   };
 
   const navItems = [
     {
-      href: `/${lang}`,
+      href: lang === "hu" ? "/" : `/${lang}`,
       label: lang === "hu" ? "Kezdőlap" : lang === "pl" ? "Start" : "Index",
       subtitle: lang === "hu" ? "Bevezetés" : lang === "pl" ? "Wprowadzenie" : "Threshold",
       img: "/images/hero-exterior.jpg",
@@ -97,7 +102,10 @@ export function SiteShell({
   );
 
   const isActive = (href: string, exact?: boolean) => {
-    if (exact) return pathname === href;
+    if (exact) {
+      if (href === "/" && (pathname === "/" || pathname === "/hu")) return true;
+      return pathname === href;
+    }
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
@@ -157,7 +165,7 @@ export function SiteShell({
 
         {/* Main Masthead Row */}
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-6">
-          <Link href={`/${lang}`} className="flex items-center gap-3.5 shrink-0 group">
+          <Link href={lang === "hu" ? "/" : `/${lang}`} className="flex items-center gap-3.5 shrink-0 group">
             <img
               src="/images/logo.jpeg"
               alt="SVD"
