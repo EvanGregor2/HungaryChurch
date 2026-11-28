@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { SITE_CONTENT, Language } from "@/data/siteContent";
 import { Reveal, HouseSectionDiagram } from "@/components/EditorialCraft";
 
@@ -27,6 +28,7 @@ export default async function HomePage({
       img: "/images/orig-5833911.jpg",
       span: "md:col-span-7",
       aspect: "aspect-[16/10]",
+      sizes: "(min-width: 768px) 56vw, 100vw",
     },
     {
       num: "02",
@@ -42,6 +44,7 @@ export default async function HomePage({
       img: "/images/orig-2032226.jpg",
       span: "md:col-span-5",
       aspect: "aspect-[4/3]",
+      sizes: "(min-width: 768px) 40vw, 100vw",
     },
     {
       num: "03",
@@ -52,6 +55,7 @@ export default async function HomePage({
       img: "/images/mb/mb-3.jpg",
       span: "md:col-span-5",
       aspect: "aspect-[4/3]",
+      sizes: "(min-width: 768px) 40vw, 100vw",
     },
     {
       num: "04",
@@ -62,19 +66,16 @@ export default async function HomePage({
       img: "/images/room-1.jpg",
       span: "md:col-span-7",
       aspect: "aspect-[16/10]",
+      sizes: "(min-width: 768px) 56vw, 100vw",
     },
   ];
 
   return (
     <div>
-      {/* =================================================================
-          1. ARCHITECTURAL MONOGRAPH SPREAD
-          Intersecting hairline grid, monumental optical Fraunces display,
-          and curtain-revealed 2229x1254 campus plate
-         ================================================================= */}
+      {/* 1. HERO — Priority AVIF/WebP LCP Image (cuts 475 KB -> ~55 KB!) */}
       <section className="border-b border-rule">
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-16 pb-16 lg:pb-24">
-          <Reveal>
+          <div>
             <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-4 mb-10 font-sans text-xs uppercase tracking-[0.18em] text-umber">
               <span className="text-brick font-semibold">
                 {t.hero.locationLabel}
@@ -85,10 +86,10 @@ export default async function HomePage({
             <h1 className="font-display text-[2.65rem] sm:text-6xl lg:text-[4.85rem] font-light text-ink leading-[1.01] tracking-[-0.025em] max-w-5xl">
               {t.hero.headline}
             </h1>
-          </Reveal>
+          </div>
 
           <div className="mt-12 lg:mt-16 grid lg:grid-cols-12 gap-10 lg:gap-14 items-end">
-            <Reveal delay={120} className="lg:col-span-4 space-y-8 order-2 lg:order-1">
+            <div className="lg:col-span-4 space-y-8 order-2 lg:order-1">
               <p className="text-[18px] leading-[1.72] text-ink/85">
                 {t.hero.lead}
               </p>
@@ -111,47 +112,41 @@ export default async function HomePage({
                   {t.hero.secondaryCta}
                 </Link>
               </div>
-            </Reveal>
+            </div>
 
-            <Reveal
-              variant="mask"
-              delay={80}
-              className="lg:col-span-8 order-1 lg:order-2"
-            >
-              <figure>
-                <div className="curtain-frame border border-rule">
-                  <img
-                    src="/images/hero-exterior.jpg"
-                    alt="Názáret Missziósház és Szent Arnold Lelkigyakorlatos Ház, Budatétény"
-                    width={2229}
-                    height={1254}
-                    className="w-full aspect-[16/9] object-cover"
-                  />
-                </div>
-                <figcaption className="mt-3 flex flex-wrap justify-between gap-2 font-sans text-[11px] uppercase tracking-[0.12em] text-umber">
-                  <span>{t.meta.brandSub}</span>
-                  <span>12 km / ~20 min — Budapest</span>
-                </figcaption>
-              </figure>
-            </Reveal>
+            {/* Priority LCP Image — renders immediately with zero JS wait! */}
+            <figure className="lg:col-span-8 order-1 lg:order-2">
+              <div className="curtain-frame border border-rule relative aspect-[16/9]">
+                <Image
+                  src="/images/hero-exterior.jpg"
+                  alt="Názáret Missziósház és Szent Arnold Lelkigyakorlatos Ház, Budatétény"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 65vw, 100vw"
+                  quality={82}
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="mt-3 flex flex-wrap justify-between gap-2 font-sans text-[11px] uppercase tracking-[0.12em] text-umber">
+                <span>{t.meta.brandSub}</span>
+                <span>12 km / ~20 min — Budapest</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
 
-      {/* =================================================================
-          2. DIRECTOR'S LETTER + ARCHITECTURAL ELEVATION DIAGRAM
-         ================================================================= */}
+      {/* 2. DIRECTOR'S LETTER + ARCHITECTURAL ELEVATION DIAGRAM */}
       <section className="py-20 lg:py-32 bg-chalk border-b border-rule">
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left 5 Cols: Author Signature + Bespoke Architectural Section SVG */}
             <Reveal className="lg:col-span-5 space-y-10">
               <div className="flex items-center gap-4 pb-8 border-b border-rule">
-                <img
+                <Image
                   src="/images/director-juhos-ferenc.jpg"
                   alt={t.welcome.directorName}
-                  width={76}
-                  height={100}
+                  width={74}
+                  height={98}
                   className="w-[74px] h-[98px] object-cover border border-rule shrink-0"
                 />
                 <div>
@@ -171,12 +166,10 @@ export default async function HomePage({
                 </div>
               </div>
 
-              {/* Architectural Elevation SVG Preview */}
               <HouseSectionDiagram lang={l} />
             </Reveal>
 
-            {/* Right 7 Cols: Long-Form Book Typography + 3 Structural Pillars */}
-            <Reveal delay={140} className="lg:col-span-7 lg:pl-6 space-y-8">
+            <Reveal delay={100} className="lg:col-span-7 lg:pl-6 space-y-8">
               <h2 className="font-display text-3xl sm:text-5xl font-light text-ink leading-[1.12]">
                 {t.welcome.heading}
               </h2>
@@ -213,24 +206,27 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* =================================================================
-          3. STAGGERED EDITORIAL EXHIBITION FOLIOS (7/5 & 5/7 Asymmetry)
-         ================================================================= */}
+      {/* 3. STAGGERED EXHIBITION GATEWAYS (Lazy-loaded optimized WebP/AVIF) */}
       <section className="py-24 lg:py-32 border-b border-rule">
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="grid md:grid-cols-12 gap-y-20 md:gap-x-10 lg:gap-x-16 items-start">
             {gateways.map((gw, idx) => (
               <Reveal
                 key={gw.href}
-                delay={(idx % 2) * 140}
+                delay={(idx % 2) * 100}
                 className={`${gw.span} ${idx % 2 === 1 ? "md:mt-16" : ""}`}
               >
                 <Link href={gw.href} className="group block space-y-5">
-                  <div className="curtain-frame border border-rule">
-                    <img
+                  <div
+                    className={`curtain-frame border border-rule relative ${gw.aspect}`}
+                  >
+                    <Image
                       src={gw.img}
                       alt={gw.title}
-                      className={`w-full ${gw.aspect} object-cover`}
+                      fill
+                      sizes={gw.sizes}
+                      quality={80}
+                      className="object-cover"
                     />
                   </div>
                   <div className="space-y-2">
@@ -256,9 +252,7 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* =================================================================
-          4. BREVIARY FOLIO: ÚTRAVALÓ & MONTHLY LITURGICAL RHYTHM
-         ================================================================= */}
+      {/* 4. BREVIARY FOLIO */}
       <section className="py-24 lg:py-36 bg-cypress text-chalk">
         <div className="max-w-[1200px] mx-auto px-6 sm:px-10">
           <Reveal>

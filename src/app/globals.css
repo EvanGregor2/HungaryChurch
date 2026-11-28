@@ -18,22 +18,13 @@
   }
 }
 
-/* Tactile uncoated book-stock grain */
+/* Zero-cost static CSS micro-dot paper warmth (replaces expensive full-screen SVG feTurbulence filter!) */
 .paper-grain {
-  position: relative;
+  background-image: radial-gradient(rgba(24, 22, 20, 0.03) 1px, transparent 0);
+  background-size: 20px 20px;
 }
 
-.paper-grain::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 45;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Curtain-lift image reveal animation */
+/* Hardware-accelerated image hover without expensive per-frame CSS filter repaints */
 .curtain-frame {
   position: relative;
   overflow: hidden;
@@ -41,44 +32,38 @@
 }
 
 .curtain-frame img {
-  filter: contrast(1.03) saturate(0.93) sepia(0.05);
-  transition: transform 1.25s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
 .group:hover .curtain-frame img,
 .curtain-frame:hover img {
-  transform: scale(1.04);
-  filter: contrast(1.04) saturate(1) sepia(0.01);
+  transform: scale(1.03);
 }
 
-/* Scroll-triggered reveal physics (Area 17 / Locomotive unhurried curve) */
+/* Lightweight GPU-only opacity/translateY scroll reveal */
 .reveal-item {
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-item.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 
 .reveal-mask {
-  clip-path: inset(12% 0% 0% 0%);
   opacity: 0;
-  transform: scale(1.04);
-  transition: clip-path 1.15s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.9s ease,
-    transform 1.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(0, 12px, 0);
+  transition: opacity 0.7s ease,
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-mask.is-visible {
-  clip-path: inset(0% 0% 0% 0%);
   opacity: 1;
-  transform: scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -86,7 +71,6 @@
   .reveal-mask {
     opacity: 1 !important;
     transform: none !important;
-    clip-path: none !important;
     transition: none !important;
   }
 }
@@ -130,26 +114,10 @@
   background-color: currentColor;
   transform-origin: right;
   transform: scaleX(1);
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .editorial-link:hover::after {
   transform-origin: left;
   transform: scaleX(0.28);
-}
-
-/* Smooth page fade-in on route change */
-@keyframes folioEnter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.folio-enter {
-  animation: folioEnter 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

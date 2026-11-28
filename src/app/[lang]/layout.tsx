@@ -1,6 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { SITE_CONTENT, Language } from "@/data/siteContent";
+import { getShellDict } from "@/data/shellHelper";
 import { SiteShell } from "@/components/SiteShell";
 
 const VALID_LANGS: Language[] = ["hu", "en", "pl"];
@@ -23,7 +24,7 @@ export async function generateMetadata({
     description: t.hero.lead,
     alternates: {
       languages: {
-        hu: "/hu",
+        hu: "/",
         en: "/en",
         pl: "/pl",
       },
@@ -43,5 +44,12 @@ export default async function LangLayout({
     notFound();
   }
 
-  return <SiteShell lang={lang as Language}>{children}</SiteShell>;
+  const l = lang as Language;
+  const dict = getShellDict(l);
+
+  return (
+    <SiteShell lang={l} dict={dict}>
+      {children}
+    </SiteShell>
+  );
 }

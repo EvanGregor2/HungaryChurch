@@ -1,13 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    unoptimized: true,
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [640, 828, 1080, 1200, 1600],
+    imageSizes: [64, 96, 128, 256, 384],
   },
   async redirects() {
     return [
-      { source: "/index.html", destination: "/hu", permanent: true },
-      { source: "/roacutelunk.html", destination: "/hu", permanent: true },
-      { source: "/bemutatkozaacutes.html", destination: "/hu", permanent: true },
+      { source: "/index.html", destination: "/", permanent: true },
+      { source: "/roacutelunk.html", destination: "/", permanent: true },
+      { source: "/bemutatkozaacutes.html", destination: "/", permanent: true },
       { source: "/szent-arnold.html", destination: "/hu/community#heritage", permanent: true },
       { source: "/verbitaacutek.html", destination: "/hu/community#heritage", permanent: true },
       { source: "/csoportos-programok.html", destination: "/hu/retreats", permanent: true },
@@ -33,7 +35,7 @@ const nextConfig = {
       { source: "/haacutezon-kiacutevuumll.html", destination: "/hu/house#garden", permanent: true },
       { source: "/aacuterak.html", destination: "/hu/rates", permanent: true },
       { source: "/eleacuterhet337seacuteg1.html", destination: "/hu/contact", permanent: true },
-      { source: "/ideacutezetek.html", destination: "/hu", permanent: true },
+      { source: "/ideacutezetek.html", destination: "/", permanent: true },
     ];
   },
 };

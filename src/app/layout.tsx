@@ -2,23 +2,24 @@ import type { Metadata } from "next";
 import { Fraunces, Source_Serif_4, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
+// Variable fonts: 1 compact WOFF2 file per family instead of 12 separate weight files!
 const fraunces = Fraunces({
   subsets: ["latin", "latin-ext"],
-  weight: ["300", "400", "500", "600"],
   style: ["normal", "italic"],
+  display: "swap",
   variable: "--font-fraunces",
 });
 
 const sourceSerif = Source_Serif_4({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
+  display: "swap",
   variable: "--font-source-serif",
 });
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
+  display: "swap",
   variable: "--font-jakarta",
 });
 

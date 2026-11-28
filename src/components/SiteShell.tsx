@@ -1,23 +1,42 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { SITE_CONTENT, Language } from "@/data/siteContent";
+import type { Language } from "@/data/siteContent";
 import { BudapestSanctuaryClock } from "@/components/EditorialCraft";
+
+export interface ShellDictionary {
+  brandMain: string;
+  orderName: string;
+  orderLatin: string;
+  locationLine: string;
+  noticeText: string;
+  addressTitle: string;
+  directorLabel: string;
+  officeLabel: string;
+  gdprLabel: string;
+  reserveLabel: string;
+  navHouse: string;
+  navPrograms: string;
+  navCommunity: string;
+  navRates: string;
+  navContact: string;
+}
 
 export function SiteShell({
   lang,
+  dict,
   children,
 }: {
   lang: Language;
+  dict: ShellDictionary;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname() || `/${lang}`;
+  const pathname = usePathname() || (lang === "hu" ? "/" : `/${lang}`);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  const t = SITE_CONTENT[lang];
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -27,12 +46,24 @@ export function SiteShell({
     setDrawerOpen(false);
   }, [pathname]);
 
+  // Zero-React-re-render RAF scroll progress bar!
   useEffect(() => {
-    const onScroll = () => {
+    let ticking = false;
+    const updateBar = () => {
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight > 0) {
-        setScrollProgress(Math.min(100, (window.scrollY / docHeight) * 100));
+      if (progressBarRef.current) {
+        const pct =
+          docHeight > 0 ? Math.min(1, window.scrollY / docHeight) : 0;
+        progressBarRef.current.style.transform = `scaleX(${pct})`;
+      }
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateBar);
+        ticking = true;
       }
     };
     const onKey = (e: KeyboardEvent) => {
@@ -40,18 +71,22 @@ export function SiteShell({
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", onKey);
+    updateBar();
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [pathname]);
 
   const switchLangHref = (targetLang: Language) => {
     const segments = pathname.split("/").filter(Boolean);
     if (segments.length === 0) {
       return targetLang === "hu" ? "/" : `/${targetLang}`;
     }
-    if (segments.length === 1 && (segments[0] === "hu" || segments[0] === "en" || segments[0] === "pl")) {
+    if (
+      segments.length === 1 &&
+      (segments[0] === "hu" || segments[0] === "en" || segments[0] === "pl")
+    ) {
       return targetLang === "hu" ? "/" : `/${targetLang}`;
     }
     return `/${targetLang}/${segments.slice(1).join("/")}`;
@@ -61,38 +96,63 @@ export function SiteShell({
     {
       href: lang === "hu" ? "/" : `/${lang}`,
       label: lang === "hu" ? "Kezdőlap" : lang === "pl" ? "Start" : "Index",
-      subtitle: lang === "hu" ? "Bevezetés" : lang === "pl" ? "Wprowadzenie" : "Threshold",
+      subtitle:
+        lang === "hu"
+          ? "Bevezetés"
+          : lang === "pl"
+          ? "Wprowadzenie"
+          : "Threshold",
       img: "/images/hero-exterior.jpg",
       exact: true,
     },
     {
       href: `/${lang}/house`,
-      label: t.nav.house,
-      subtitle: lang === "hu" ? "Kápolna, szobák, kert" : lang === "pl" ? "Kaplica, pokoje, ogród" : "Chapel, rooms & grounds",
+      label: dict.navHouse,
+      subtitle:
+        lang === "hu"
+          ? "Kápolna, szobák, kert"
+          : lang === "pl"
+          ? "Kaplica, pokoje, ogród"
+          : "Chapel, rooms & grounds",
       img: "/images/orig-5833911.jpg",
     },
     {
       href: `/${lang}/retreats`,
-      label: t.nav.programs,
-      subtitle: lang === "hu" ? "Csend és lelkigyakorlat" : lang === "pl" ? "Rekolekcje i pielgrzymki" : "Silence & spiritual stays",
+      label: dict.navPrograms,
+      subtitle:
+        lang === "hu"
+          ? "Csend és lelkigyakorlat"
+          : lang === "pl"
+          ? "Rekolekcje i pielgrzymki"
+          : "Silence & spiritual stays",
       img: "/images/orig-2032226.jpg",
     },
     {
       href: `/${lang}/community`,
-      label: t.nav.community,
-      subtitle: lang === "hu" ? "Havi est & Verbiták" : lang === "pl" ? "Misje i historia SVD" : "Monthly evening & SVD",
+      label: dict.navCommunity,
+      subtitle:
+        lang === "hu"
+          ? "Havi est & Verbiták"
+          : lang === "pl"
+          ? "Misje i historia SVD"
+          : "Monthly evening & SVD",
       img: "/images/mb/mb-3.jpg",
     },
     {
       href: `/${lang}/rates`,
-      label: t.nav.rates,
+      label: dict.navRates,
       subtitle: "2026 — HUF / EUR",
       img: "/images/room-1.jpg",
     },
     {
       href: `/${lang}/contact`,
-      label: t.nav.contact,
-      subtitle: lang === "hu" ? "Útvonal & jelentkezés" : lang === "pl" ? "Dojazd i zgłoszenia" : "Directions & booking",
+      label: dict.navContact,
+      subtitle:
+        lang === "hu"
+          ? "Útvonal & jelentkezés"
+          : lang === "pl"
+          ? "Dojazd i zgłoszenia"
+          : "Directions & booking",
       img: "/images/orig-5972839.jpg",
     },
   ];
@@ -111,26 +171,24 @@ export function SiteShell({
 
   return (
     <div className="min-h-screen flex flex-col bg-linen text-ink">
-      {/* =================================================================
-          BESPOKE INSTITUTIONAL MASTHEAD + HAIRLINE READING PROGRESS
-         ================================================================= */}
-      <header className="border-b border-rule bg-linen/95 backdrop-blur-md sticky top-0 z-40">
-        {/* Reading Progress Hairline */}
+      <header className="border-b border-rule bg-linen/95 backdrop-blur-sm sticky top-0 z-40">
+        {/* Zero-rerender GPU scaleX progress hairline */}
         <div
+          ref={progressBarRef}
           aria-hidden="true"
-          className="h-[2px] bg-brick transition-[width] duration-150 ease-out"
-          style={{ width: `${scrollProgress}%` }}
+          className="h-[2px] w-full bg-brick origin-left"
+          style={{ transform: "scaleX(0)" }}
         />
 
-        {/* Top Provenance & Live Budapest Clock Bar */}
+        {/* Provenance Strip */}
         <div className="hidden md:block border-b border-rule/60 bg-sand/40">
           <div className="max-w-[1400px] mx-auto px-6 lg:px-12 h-9 flex items-center justify-between font-sans text-[11px] tracking-[0.04em] text-umber">
             <div className="flex items-center gap-4">
               <span className="font-semibold text-brick uppercase tracking-[0.14em]">
-                {t.meta.orderLatin}
+                {dict.orderLatin}
               </span>
               <span className="text-rule">|</span>
-              <span>{t.meta.locationLine}</span>
+              <span>{dict.locationLine}</span>
             </div>
 
             <div className="flex items-center gap-6">
@@ -163,10 +221,13 @@ export function SiteShell({
           </div>
         </div>
 
-        {/* Main Masthead Row */}
+        {/* Main Masthead */}
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-6">
-          <Link href={lang === "hu" ? "/" : `/${lang}`} className="flex items-center gap-3.5 shrink-0 group">
-            <img
+          <Link
+            href={lang === "hu" ? "/" : `/${lang}`}
+            className="flex items-center gap-3.5 shrink-0 group"
+          >
+            <Image
               src="/images/logo.jpeg"
               alt="SVD"
               width={36}
@@ -175,7 +236,7 @@ export function SiteShell({
             />
             <div className="leading-none">
               <span className="block font-display text-[21px] sm:text-[25px] font-light tracking-[-0.015em] text-ink group-hover:text-brick transition-colors whitespace-nowrap">
-                {t.meta.brandMain}
+                {dict.brandMain}
               </span>
               <span className="block font-sans text-[10px] uppercase tracking-[0.18em] text-umber mt-1 whitespace-nowrap">
                 {lang === "hu"
@@ -187,7 +248,6 @@ export function SiteShell({
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
           <nav
             aria-label="Primary"
             className="hidden xl:flex items-center gap-8 font-sans text-[13px] font-medium"
@@ -210,7 +270,6 @@ export function SiteShell({
             })}
           </nav>
 
-          {/* Right Controls: Reservation CTA + Full-Screen Index Trigger */}
           <div className="flex items-center gap-3 shrink-0">
             <div className="flex md:hidden items-center gap-1 font-sans text-xs font-semibold mr-1">
               {(["hu", "en", "pl"] as const).map((c) => (
@@ -218,7 +277,9 @@ export function SiteShell({
                   key={c}
                   href={switchLangHref(c)}
                   className={`px-1.5 py-1 uppercase ${
-                    lang === c ? "text-brick underline underline-offset-4" : "text-umber"
+                    lang === c
+                      ? "text-brick underline underline-offset-4"
+                      : "text-umber"
                   }`}
                 >
                   {c}
@@ -230,7 +291,7 @@ export function SiteShell({
               href={`/${lang}/contact#register`}
               className="hidden sm:inline-block font-sans text-xs uppercase tracking-[0.16em] font-semibold bg-cypress hover:bg-brick text-chalk px-5 py-3 transition-colors whitespace-nowrap"
             >
-              {t.nav.reserve}
+              {dict.reserveLabel}
             </Link>
 
             <button
@@ -245,10 +306,7 @@ export function SiteShell({
         </div>
       </header>
 
-      {/* =================================================================
-          LOCOMOTIVE / AREA-17 STYLE FULL-SCREEN EDITORIAL INDEX OVERLAY
-          Hovering any chapter previews its photograph on the right canvas
-         ================================================================= */}
+      {/* Full-Screen Index Overlay (Images only fetched when opened!) */}
       {drawerOpen && (
         <div
           role="dialog"
@@ -258,10 +316,10 @@ export function SiteShell({
           <div className="max-w-[1400px] w-full mx-auto flex items-center justify-between border-b border-white/15 pb-6">
             <div>
               <span className="font-sans text-[10px] uppercase tracking-[0.24em] text-sand/60 block">
-                {t.meta.orderLatin}
+                {dict.orderLatin}
               </span>
               <span className="font-display text-2xl font-light">
-                {t.meta.brandMain}
+                {dict.brandMain}
               </span>
             </div>
             <button
@@ -302,17 +360,18 @@ export function SiteShell({
               ))}
             </nav>
 
-            {/* Interactive Hover Plate Preview */}
             <div className="hidden lg:block lg:col-span-5">
-              <div className="overflow-hidden border border-white/15 bg-black aspect-[4/3]">
-                <img
+              <div className="relative overflow-hidden border border-white/15 bg-black aspect-[4/3]">
+                <Image
                   src={hoveredDrawerImg}
                   alt=""
-                  className="w-full h-full object-cover opacity-90 transition-all duration-700"
+                  fill
+                  sizes="(min-width: 1024px) 38vw, 1px"
+                  className="object-cover opacity-90 transition-opacity duration-300"
                 />
               </div>
               <p className="font-sans text-xs text-white/50 mt-3">
-                {t.meta.locationLine} • +36 30 749 1379
+                {dict.locationLine} • +36 30 749 1379
               </p>
             </div>
           </div>
@@ -337,38 +396,33 @@ export function SiteShell({
               href={`/${lang}/contact#register`}
               className="bg-brick hover:bg-brick-deep text-white text-center uppercase tracking-[0.18em] font-semibold px-7 py-3.5 transition-colors"
             >
-              {t.nav.reserve} →
+              {dict.reserveLabel} →
             </Link>
           </div>
         </div>
       )}
 
-      {/* Smooth Folio Route Container */}
-      <main key={pathname} className="flex-1 folio-enter">
-        {children}
-      </main>
+      <main className="flex-1">{children}</main>
 
-      {/* =================================================================
-          OVERSIZED ARCHITECTURAL WORDMARK & COLOPHON FOOTER
-         ================================================================= */}
+      {/* Footer */}
       <footer className="bg-[#161513] text-linen border-t border-rule mt-auto overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-12 pt-16 lg:pt-24 pb-12">
           <div className="grid md:grid-cols-12 gap-12 pb-16 border-b border-white/15">
             <div className="md:col-span-5 space-y-4">
               <div className="flex items-center gap-3">
-                <img
+                <Image
                   src="/images/logo.jpeg"
                   alt="SVD"
-                  width={34}
-                  height={34}
+                  width={32}
+                  height={32}
                   className="w-8 h-8 bg-white p-0.5 object-contain"
                 />
                 <span className="font-sans text-xs uppercase tracking-[0.18em] text-linen/65">
-                  {t.meta.orderName}
+                  {dict.orderName}
                 </span>
               </div>
               <p className="font-serif text-base text-linen/80 max-w-md leading-relaxed">
-                {t.meta.noticeText}
+                {dict.noticeText}
               </p>
             </div>
 
@@ -392,12 +446,12 @@ export function SiteShell({
 
             <div className="md:col-span-4 space-y-3 font-sans text-sm">
               <h3 className="text-[11px] uppercase tracking-[0.2em] text-linen/45 font-semibold">
-                {t.contact.addressTitle}
+                {dict.addressTitle}
               </h3>
-              <p className="text-linen/90">{t.meta.locationLine}</p>
+              <p className="text-linen/90">{dict.locationLine}</p>
               <div className="pt-1 space-y-1.5 text-linen/75">
                 <p>
-                  <span className="text-linen/45">{t.contact.directorLabel}: </span>
+                  <span className="text-linen/45">{dict.directorLabel}: </span>
                   <a href="tel:+36307491379" className="hover:text-white">
                     +36 30 749 1379
                   </a>{" "}
@@ -410,7 +464,7 @@ export function SiteShell({
                   </a>
                 </p>
                 <p>
-                  <span className="text-linen/45">{t.contact.officeLabel}: </span>
+                  <span className="text-linen/45">{dict.officeLabel}: </span>
                   <a href="tel:+36307265312" className="hover:text-white">
                     +36 30 726 5312
                   </a>{" "}
@@ -426,7 +480,6 @@ export function SiteShell({
             </div>
           </div>
 
-          {/* Monumental Watermark Wordmark (Signature Awwwards Cultural Colophon Touch) */}
           <div
             aria-hidden="true"
             className="py-8 border-b border-white/10 select-none overflow-hidden"
@@ -478,7 +531,7 @@ export function SiteShell({
               rel="noopener noreferrer"
               className="hover:text-white underline underline-offset-4"
             >
-              {t.contact.gdprLabel}
+              {dict.gdprLabel}
             </a>
           </div>
         </div>
