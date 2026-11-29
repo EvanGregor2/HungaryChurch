@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import type { SiteContent } from "@/data/siteContent";
 import { Reveal } from "@/components/EditorialCraft";
+
+const ROMAN = ["I", "II", "III", "IV"] as const;
 
 const ALL_MB_PHOTOS = Array.from(
   { length: 20 },
@@ -19,32 +21,62 @@ export function CommunityClient({
 }) {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      if (e.key === "ArrowLeft")
+        setLightboxIdx((prev) => (prev === null ? null : (prev - 1 + 20) % 20));
+      if (e.key === "ArrowRight")
+        setLightboxIdx((prev) => (prev === null ? null : (prev + 1) % 20));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIdx]);
+
   return (
     <div>
-      <section className="pt-12 sm:pt-20 pb-20 lg:pb-28 border-b border-rule">
-        <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="max-w-3xl space-y-4 mb-16">
-            <p className="font-sans text-xs uppercase tracking-[0.2em] text-brick font-semibold">
+      <section className="relative overflow-hidden bg-imperial text-chalk border-b border-brass/30 pt-12 sm:pt-20 pb-14">
+        <Image
+          src="/images/sacred-candlelight-scripture.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover opacity-28"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0E0D0B]/95 via-[#0E0D0B]/80 to-[#0E0D0B]/65"
+        />
+        <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="max-w-3xl space-y-4">
+            <p className="font-sans text-xs uppercase tracking-[0.2em] text-brass-light font-semibold">
               {community.timing}
             </p>
-            <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-light text-ink leading-[1.04]">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-normal tracking-[0.015em] text-chalk leading-[1.08]">
               {community.heading}
             </h1>
-            <p className="text-[19px] text-umber leading-relaxed">
+            <p className="text-[19px] text-chalk/80 leading-relaxed">
               {community.lead}
             </p>
           </div>
+        </div>
+      </section>
+
+      <section className="pt-14 sm:pt-20 pb-20 lg:pb-28 border-b border-rule">
+        <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
 
           <Reveal>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 border-y border-rule divide-y sm:divide-y-0 sm:divide-x divide-rule bg-chalk">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 border-y border-rule border-t-2 border-t-oxblood divide-y sm:divide-y-0 sm:divide-x divide-rule bg-chalk">
               {community.steps.map((step, idx) => (
                 <div key={idx} className="p-7 sm:p-9 space-y-3">
                   <div className="flex items-center justify-between font-sans text-xs">
-                    <span className="uppercase tracking-[0.18em] text-brick font-bold">
+                    <span className="uppercase tracking-[0.18em] text-oxblood font-bold">
                       {step.time}
                     </span>
-                    <span className="font-mono text-[10px] text-umber">
-                      0{idx + 1}
+                    <span className="font-display text-xs text-brass-deep font-semibold">
+                      {ROMAN[idx]}
                     </span>
                   </div>
                   <h2 className="font-display text-2xl font-light text-ink">
@@ -63,7 +95,7 @@ export function CommunityClient({
               <h2 className="text-xs uppercase tracking-[0.2em] text-umber font-semibold">
                 {community.galleryLabel}
               </h2>
-              <span className="font-mono text-xs text-brick">01 — 20</span>
+              <span className="font-mono text-xs text-oxblood">01 — 20</span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-6">
@@ -84,7 +116,7 @@ export function CommunityClient({
                       className="object-cover"
                     />
                   </div>
-                  <span className="block font-mono text-[10px] text-umber group-hover:text-brick transition-colors">
+                  <span className="block font-mono text-[10px] text-umber group-hover:text-oxblood transition-colors">
                     ARCHIVE / {String(idx + 1).padStart(2, "0")}
                   </span>
                 </button>
@@ -97,7 +129,7 @@ export function CommunityClient({
       <section id="heritage" className="py-20 lg:py-32 bg-chalk">
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-20">
           <Reveal className="border-b border-rule pb-6">
-            <p className="font-sans text-xs uppercase tracking-[0.2em] text-brick font-semibold mb-2">
+            <p className="font-sans text-xs uppercase tracking-[0.2em] text-oxblood font-semibold mb-2">
               Societas Verbi Divini • Steyl, 1875
             </p>
             <h2 className="font-display text-3xl sm:text-5xl font-light text-ink">
@@ -107,18 +139,32 @@ export function CommunityClient({
 
           <Reveal className="grid lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-3 space-y-3">
-              <Image
-                src="/images/st-arnold.jpg"
-                alt={heritage.arnold.title}
-                width={180}
-                height={252}
-                className="w-44 h-auto border border-rule"
-              />
+              <div className="overflow-hidden roman-arch border border-brass/55 bg-sand shadow-md max-w-[230px]">
+                <div className="p-2">
+                  <div className="roman-arch overflow-hidden relative aspect-[5/6.8] bg-imperial">
+                    <Image
+                      src="/images/st-arnold.jpg"
+                      alt={heritage.arnold.title}
+                      fill
+                      sizes="230px"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                </div>
+                <div className="bg-imperial text-chalk border-t border-brass/40 px-3 py-2.5 text-center">
+                  <span className="block font-display text-[10px] tracking-[0.14em] text-brass-light uppercase">
+                    SANCTUS ARNOLDUS JANSSEN
+                  </span>
+                  <span className="block font-sans text-[10px] tracking-[0.14em] text-chalk/70">
+                    {heritage.arnold.years}
+                  </span>
+                </div>
+              </div>
               <div>
                 <h3 className="font-display text-2xl font-light text-ink">
                   {heritage.arnold.title}
                 </h3>
-                <p className="font-sans text-xs uppercase tracking-[0.16em] text-brick">
+                <p className="font-sans text-xs uppercase tracking-[0.16em] text-oxblood">
                   {heritage.arnold.years}
                 </p>
               </div>
@@ -163,7 +209,7 @@ export function CommunityClient({
                     href={lk.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-brick editorial-link"
+                    className="text-oxblood editorial-link"
                   >
                     <span>{lk.label}</span>
                     <span>↗</span>
@@ -180,7 +226,7 @@ export function CommunityClient({
           role="dialog"
           aria-modal="true"
           onClick={() => setLightboxIdx(null)}
-          className="fixed inset-0 z-50 bg-black/92 flex items-center justify-center p-6"
+          className="fixed inset-0 z-50 bg-imperial-deep/95 flex items-center justify-center p-6"
         >
           <div
             onClick={(e) => e.stopPropagation()}

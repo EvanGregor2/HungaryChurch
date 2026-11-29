@@ -1,5 +1,7 @@
 import React from "react";
-import { SITE_CONTENT, Language } from "@/data/siteContent";
+import { notFound } from "next/navigation";
+import { SITE_CONTENT } from "@/data/siteContent";
+import { isValidLang } from "@/data/languages";
 import { RatesClient } from "@/components/RatesClient";
 
 export default async function RatesPage({
@@ -8,7 +10,10 @@ export default async function RatesPage({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const l = (lang as Language) || "hu";
+  if (!isValidLang(lang)) {
+    notFound();
+  }
+  const l = lang;
   const t = SITE_CONTENT[l];
 
   return <RatesClient l={l} pricing={t.pricing} />;

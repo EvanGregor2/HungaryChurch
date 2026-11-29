@@ -1,4 +1,16 @@
-export type Language = "hu" | "en" | "pl";
+import {
+  type Language,
+  VALID_LANGS,
+  isValidLang,
+  LANGUAGES,
+} from "./languages";
+import { deContent } from "./locales/de";
+import { itContent } from "./locales/it";
+import { esContent } from "./locales/es";
+import { frContent } from "./locales/fr";
+import { skContent } from "./locales/sk";
+
+export { type Language, VALID_LANGS, isValidLang, LANGUAGES };
 
 export interface ProgramItem {
   id: string;
@@ -490,7 +502,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           ],
           actionType: "stay",
           actionLabel: "Jelentkezés vezetett lelkigyakorlatra",
-          image: "/images/chapel.jpg",
+          image: "/images/orig-2609030.jpg",
         },
         {
           id: "gyonas",
@@ -1101,7 +1113,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           ],
           actionType: "stay",
           actionLabel: "Request a Guided Retreat",
-          image: "/images/chapel.jpg",
+          image: "/images/orig-2609030.jpg",
         },
         {
           id: "pilgrim-stopover",
@@ -1783,7 +1795,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           ],
           actionType: "stay",
           actionLabel: "Zgłoś się na rekolekcje prowadzone",
-          image: "/images/chapel.jpg",
+          image: "/images/orig-2609030.jpg",
         },
         {
           id: "grupy-wspolnoty",
@@ -2203,4 +2215,9 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       gdprLabel: "Polityka prywatności (GDPR PDF)",
     },
   },
+  de: deContent,
+  it: itContent,
+  es: esContent,
+  fr: frContent,
+  sk: skContent,
 };

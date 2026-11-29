@@ -4,8 +4,11 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import type { Language } from "@/data/siteContent";
-import { BudapestSanctuaryClock } from "@/components/EditorialCraft";
+import { LANGUAGES, isValidLang, type Language } from "@/data/languages";
+import {
+  BudapestSanctuaryClock,
+  ChiRhoEmblem,
+} from "@/components/EditorialCraft";
 
 export interface ShellDictionary {
   brandMain: string;
@@ -25,6 +28,103 @@ export interface ShellDictionary {
   navContact: string;
 }
 
+const ROMAN_NUMERALS = ["I", "II", "III", "IV", "V", "VI"] as const;
+
+const SHELL_LABELS: Record<
+  Language,
+  {
+    homeLabel: string;
+    homeSub: string;
+    houseSub: string;
+    retreatsSub: string;
+    communitySub: string;
+    contactSub: string;
+    headerSub: string;
+    closeLabel: string;
+  }
+> = {
+  hu: {
+    homeLabel: "Kezdőlap",
+    homeSub: "Bevezetés",
+    houseSub: "Kápolna, szobák, kert",
+    retreatsSub: "Csend és lelkigyakorlat",
+    communitySub: "Havi est & Verbiták",
+    contactSub: "Útvonal & jelentkezés",
+    headerSub: "Názáret Missziósház • Budatétény",
+    closeLabel: "Bezárás",
+  },
+  en: {
+    homeLabel: "Index",
+    homeSub: "Threshold",
+    houseSub: "Chapel, rooms & grounds",
+    retreatsSub: "Silence & spiritual stays",
+    communitySub: "Monthly evening & SVD",
+    contactSub: "Directions & booking",
+    headerSub: "Nazareth Mission House • Budapest",
+    closeLabel: "Close",
+  },
+  pl: {
+    homeLabel: "Start",
+    homeSub: "Wprowadzenie",
+    houseSub: "Kaplica, pokoje, ogród",
+    retreatsSub: "Rekolekcje i pielgrzymki",
+    communitySub: "Misje i historia SVD",
+    contactSub: "Dojazd i zgłoszenia",
+    headerSub: "Dom Misyjny Nazaret • Budatétény",
+    closeLabel: "Zamknij",
+  },
+  de: {
+    homeLabel: "Startseite",
+    homeSub: "Eingang",
+    houseSub: "Kapelle, Zimmer & Garten",
+    retreatsSub: "Stille & Exerzitien",
+    communitySub: "Missionsabend & SVD",
+    contactSub: "Anfahrt & Anmeldung",
+    headerSub: "Missionshaus Nazareth • Budapest",
+    closeLabel: "Schließen",
+  },
+  it: {
+    homeLabel: "Indice",
+    homeSub: "Soglia",
+    houseSub: "Cappella, camere, giardino",
+    retreatsSub: "Silenzio ed esercizi",
+    communitySub: "Serata mensile & SVD",
+    contactSub: "Indirizzo e prenotazioni",
+    headerSub: "Casa Missionaria Nazaret • Budapest",
+    closeLabel: "Chiudi",
+  },
+  es: {
+    homeLabel: "Inicio",
+    homeSub: "Umbral",
+    houseSub: "Capilla, habitaciones y jardín",
+    retreatsSub: "Silencio y ejercicios",
+    communitySub: "Tarde mensual y SVD",
+    contactSub: "Cómo llegar y reservas",
+    headerSub: "Casa Misionera Nazaret • Budapest",
+    closeLabel: "Cerrar",
+  },
+  fr: {
+    homeLabel: "Accueil",
+    homeSub: "Parvis",
+    houseSub: "Chapelle, chambres, jardin",
+    retreatsSub: "Silence & retraites",
+    communitySub: "Soirée mensuelle & SVD",
+    contactSub: "Accès & réservations",
+    headerSub: "Maison Missionnaire Nazareth • Budapest",
+    closeLabel: "Fermer",
+  },
+  sk: {
+    homeLabel: "Úvod",
+    homeSub: "Vstup",
+    houseSub: "Kaplnka, izby, záhrada",
+    retreatsSub: "Ticho a exercície",
+    communitySub: "Mesačný večer a SVD",
+    contactSub: "Cesta a prihlášky",
+    headerSub: "Misijný dom Nazaret • Budapešť",
+    closeLabel: "Zavrieť",
+  },
+};
+
 export function SiteShell({
   lang,
   dict,
@@ -36,7 +136,15 @@ export function SiteShell({
 }) {
   const pathname = usePathname() || (lang === "hu" ? "/" : `/${lang}`);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [desktopLangOpen, setDesktopLangOpen] = useState(false);
+  const [mobileLangOpen, setMobileLangOpen] = useState(false);
+  const desktopLangRef = useRef<HTMLDivElement | null>(null);
+  const mobileLangRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
+
+  const labels = SHELL_LABELS[lang];
+  const currentLangMeta =
+    LANGUAGES.find((item) => item.code === lang) || LANGUAGES[0];
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -44,9 +152,40 @@ export function SiteShell({
 
   useEffect(() => {
     setDrawerOpen(false);
+    setDesktopLangOpen(false);
+    setMobileLangOpen(false);
   }, [pathname]);
 
-  // Zero-React-re-render RAF scroll progress bar!
+  // Outside click and Escape handlers for language dropdown & drawer
+  useEffect(() => {
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        desktopLangRef.current &&
+        !desktopLangRef.current.contains(target)
+      ) {
+        setDesktopLangOpen(false);
+      }
+      if (mobileLangRef.current && !mobileLangRef.current.contains(target)) {
+        setMobileLangOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDrawerOpen(false);
+        setDesktopLangOpen(false);
+        setMobileLangOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  // Zero-React-re-render RAF scroll progress bar
   useEffect(() => {
     let ticking = false;
     const updateBar = () => {
@@ -66,15 +205,10 @@ export function SiteShell({
         ticking = true;
       }
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDrawerOpen(false);
-    };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("keydown", onKey);
     updateBar();
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("keydown", onKey);
     };
   }, [pathname]);
 
@@ -83,59 +217,39 @@ export function SiteShell({
     if (segments.length === 0) {
       return targetLang === "hu" ? "/" : `/${targetLang}`;
     }
-    if (
-      segments.length === 1 &&
-      (segments[0] === "hu" || segments[0] === "en" || segments[0] === "pl")
-    ) {
+    if (segments.length === 1 && isValidLang(segments[0])) {
       return targetLang === "hu" ? "/" : `/${targetLang}`;
     }
-    return `/${targetLang}/${segments.slice(1).join("/")}`;
+    if (isValidLang(segments[0])) {
+      return `/${targetLang}/${segments.slice(1).join("/")}`;
+    }
+    return targetLang === "hu" ? "/" : `/${targetLang}`;
   };
 
   const navItems = [
     {
       href: lang === "hu" ? "/" : `/${lang}`,
-      label: lang === "hu" ? "Kezdőlap" : lang === "pl" ? "Start" : "Index",
-      subtitle:
-        lang === "hu"
-          ? "Bevezetés"
-          : lang === "pl"
-          ? "Wprowadzenie"
-          : "Threshold",
+      label: labels.homeLabel,
+      subtitle: labels.homeSub,
       img: "/images/hero-exterior.jpg",
       exact: true,
     },
     {
       href: `/${lang}/house`,
       label: dict.navHouse,
-      subtitle:
-        lang === "hu"
-          ? "Kápolna, szobák, kert"
-          : lang === "pl"
-          ? "Kaplica, pokoje, ogród"
-          : "Chapel, rooms & grounds",
+      subtitle: labels.houseSub,
       img: "/images/orig-5833911.jpg",
     },
     {
       href: `/${lang}/retreats`,
       label: dict.navPrograms,
-      subtitle:
-        lang === "hu"
-          ? "Csend és lelkigyakorlat"
-          : lang === "pl"
-          ? "Rekolekcje i pielgrzymki"
-          : "Silence & spiritual stays",
-      img: "/images/orig-2032226.jpg",
+      subtitle: labels.retreatsSub,
+      img: "/images/hall-large.jpg",
     },
     {
       href: `/${lang}/community`,
       label: dict.navCommunity,
-      subtitle:
-        lang === "hu"
-          ? "Havi est & Verbiták"
-          : lang === "pl"
-          ? "Misje i historia SVD"
-          : "Monthly evening & SVD",
+      subtitle: labels.communitySub,
       img: "/images/mb/mb-3.jpg",
     },
     {
@@ -147,12 +261,7 @@ export function SiteShell({
     {
       href: `/${lang}/contact`,
       label: dict.navContact,
-      subtitle:
-        lang === "hu"
-          ? "Útvonal & jelentkezés"
-          : lang === "pl"
-          ? "Dojazd i zgłoszenia"
-          : "Directions & booking",
+      subtitle: labels.contactSub,
       img: "/images/orig-5972839.jpg",
     },
   ];
@@ -171,57 +280,84 @@ export function SiteShell({
 
   return (
     <div className="min-h-screen flex flex-col bg-linen text-ink">
-      <header className="border-b border-rule bg-linen/95 backdrop-blur-sm sticky top-0 z-40">
-        {/* Zero-rerender GPU scaleX progress hairline */}
+      <header className="bg-imperial/95 backdrop-blur-md text-chalk border-b border-brass/25 sticky top-0 z-40">
+        {/* Zero-rerender GPU scaleX antique-gold reading progress hairline */}
         <div
           ref={progressBarRef}
           aria-hidden="true"
-          className="h-[2px] w-full bg-brick origin-left"
+          className="h-[2px] w-full bg-brass origin-left"
           style={{ transform: "scaleX(0)" }}
         />
 
         {/* Provenance Strip */}
-        <div className="hidden md:block border-b border-rule/60 bg-sand/40">
-          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 h-9 flex items-center justify-between font-sans text-[11px] tracking-[0.04em] text-umber">
-            <div className="flex items-center gap-4">
-              <span className="font-semibold text-brick uppercase tracking-[0.14em]">
+        <div className="hidden md:block border-b border-white/10 bg-imperial-deep">
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 h-9 flex items-center justify-between font-sans text-[11px] tracking-[0.04em] text-chalk/70">
+            <div className="flex items-center gap-3.5">
+              <ChiRhoEmblem className="w-4 h-4 text-brass-light shrink-0" />
+              <span className="font-semibold text-brass-light uppercase tracking-[0.14em]">
                 {dict.orderLatin}
               </span>
-              <span className="text-rule">|</span>
+              <span className="text-white/20">|</span>
               <span>{dict.locationLine}</span>
             </div>
 
             <div className="flex items-center gap-6">
               <BudapestSanctuaryClock lang={lang} />
-              <span className="text-rule">|</span>
-              <nav aria-label="Language" className="flex items-center gap-2.5">
-                {(
-                  [
-                    { code: "hu", name: "Magyar" },
-                    { code: "en", name: "English" },
-                    { code: "pl", name: "Polski" },
-                  ] as const
-                ).map((l, idx) => (
-                  <React.Fragment key={l.code}>
-                    {idx > 0 && <span className="text-rule">/</span>}
-                    <Link
-                      href={switchLangHref(l.code)}
-                      className={`transition-colors ${
-                        lang === l.code
-                          ? "font-bold text-ink underline underline-offset-4 decoration-brick"
-                          : "text-umber hover:text-ink"
-                      }`}
-                    >
-                      {l.name}
-                    </Link>
-                  </React.Fragment>
-                ))}
-              </nav>
+              <span className="text-white/20">|</span>
+
+              {/* Obsidian & Gold 8-Language Switcher Dropdown */}
+              <div ref={desktopLangRef} className="relative">
+                <button
+                  type="button"
+                  aria-label="Language"
+                  aria-expanded={desktopLangOpen}
+                  onClick={() => setDesktopLangOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-2 px-2.5 py-1 border border-brass/35 hover:border-brass-light bg-imperial text-chalk hover:text-brass-light transition-colors text-[11px] uppercase tracking-[0.14em] font-semibold"
+                >
+                  <span className="text-brass-light">
+                    {currentLangMeta.shortCode}
+                  </span>
+                  <span className="text-chalk/80 font-normal normal-case tracking-normal">
+                    {currentLangMeta.nativeName}
+                  </span>
+                  <span aria-hidden="true" className="text-[9px] text-brass-light">
+                    ▾
+                  </span>
+                </button>
+
+                {desktopLangOpen && (
+                  <nav
+                    aria-label="Language"
+                    className="absolute right-0 top-full mt-2 z-50 bg-imperial-deep border border-brass/40 shadow-2xl p-2 grid grid-cols-2 gap-1 min-w-[260px]"
+                  >
+                    {LANGUAGES.map((l) => {
+                      const active = l.code === lang;
+                      return (
+                        <Link
+                          key={l.code}
+                          href={switchLangHref(l.code)}
+                          onClick={() => setDesktopLangOpen(false)}
+                          className={`px-3 py-2 flex items-center justify-between gap-2 text-xs transition-colors border ${
+                            active
+                              ? "bg-oxblood/50 border-brass/50 text-brass-light font-semibold"
+                              : "border-transparent text-chalk/80 hover:bg-white/5 hover:text-brass-light"
+                          }`}
+                        >
+                          <span>{l.nativeName}</span>
+                          <span className="font-mono text-[10px] opacity-75">
+                            {l.shortCode}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </nav>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Main Masthead */}
+        {/* Main Architectural Obsidian Masthead */}
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-6">
           <Link
             href={lang === "hu" ? "/" : `/${lang}`}
@@ -232,25 +368,21 @@ export function SiteShell({
               alt="SVD"
               width={36}
               height={36}
-              className="w-9 h-9 object-contain mix-blend-multiply shrink-0"
+              className="w-9 h-9 bg-chalk p-0.5 border border-brass/40 object-contain shrink-0"
             />
             <div className="leading-none">
-              <span className="block font-display text-[21px] sm:text-[25px] font-light tracking-[-0.015em] text-ink group-hover:text-brick transition-colors whitespace-nowrap">
+              <span className="block font-display text-[19px] sm:text-[22px] font-normal tracking-[0.04em] text-chalk group-hover:text-brass-light transition-colors whitespace-nowrap">
                 {dict.brandMain}
               </span>
-              <span className="block font-sans text-[10px] uppercase tracking-[0.18em] text-umber mt-1 whitespace-nowrap">
-                {lang === "hu"
-                  ? "Názáret Missziósház • Budatétény"
-                  : lang === "pl"
-                  ? "Dom Misyjny Nazaret • Budatétény"
-                  : "Nazareth Mission House • Budapest"}
+              <span className="block font-sans text-[10px] uppercase tracking-[0.18em] text-brass-light/70 mt-1 whitespace-nowrap">
+                {labels.headerSub}
               </span>
             </div>
           </Link>
 
           <nav
             aria-label="Primary"
-            className="hidden xl:flex items-center gap-8 font-sans text-[13px] font-medium"
+            className="hidden xl:flex items-center gap-7 font-sans text-[13px] font-medium"
           >
             {navItems.map((item) => {
               const active = isActive(item.href, item.exact);
@@ -260,8 +392,8 @@ export function SiteShell({
                   href={item.href}
                   className={`py-2 relative transition-colors whitespace-nowrap ${
                     active
-                      ? "text-brick font-semibold after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2px] after:bg-brick"
-                      : "text-ink/80 hover:text-ink"
+                      ? "text-brass-light font-semibold after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2px] after:bg-brass"
+                      : "text-chalk/75 hover:text-chalk"
                   }`}
                 >
                   {item.label}
@@ -271,25 +403,53 @@ export function SiteShell({
           </nav>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className="flex md:hidden items-center gap-1 font-sans text-xs font-semibold mr-1">
-              {(["hu", "en", "pl"] as const).map((c) => (
-                <Link
-                  key={c}
-                  href={switchLangHref(c)}
-                  className={`px-1.5 py-1 uppercase ${
-                    lang === c
-                      ? "text-brick underline underline-offset-4"
-                      : "text-umber"
-                  }`}
+            {/* Mobile Language Dropdown */}
+            <div ref={mobileLangRef} className="relative md:hidden">
+              <button
+                type="button"
+                aria-label="Language"
+                aria-expanded={mobileLangOpen}
+                onClick={() => setMobileLangOpen((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 border border-brass/35 px-2.5 py-2.5 font-sans text-xs uppercase tracking-[0.12em] font-semibold text-brass-light"
+              >
+                <span>{currentLangMeta.shortCode}</span>
+                <span aria-hidden="true" className="text-[9px]">
+                  ▾
+                </span>
+              </button>
+
+              {mobileLangOpen && (
+                <nav
+                  aria-label="Language"
+                  className="absolute right-0 top-full mt-2 z-50 bg-imperial-deep border border-brass/40 shadow-2xl p-2 grid grid-cols-2 gap-1 min-w-[230px]"
                 >
-                  {c}
-                </Link>
-              ))}
+                  {LANGUAGES.map((l) => {
+                    const active = l.code === lang;
+                    return (
+                      <Link
+                        key={l.code}
+                        href={switchLangHref(l.code)}
+                        onClick={() => setMobileLangOpen(false)}
+                        className={`px-2.5 py-2 flex items-center justify-between gap-2 text-xs transition-colors border ${
+                          active
+                            ? "bg-oxblood/50 border-brass/50 text-brass-light font-semibold"
+                            : "border-transparent text-chalk/80 hover:bg-white/5 hover:text-brass-light"
+                        }`}
+                      >
+                        <span>{l.nativeName}</span>
+                        <span className="font-mono text-[10px] opacity-75">
+                          {l.shortCode}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </nav>
+              )}
             </div>
 
             <Link
               href={`/${lang}/contact#register`}
-              className="hidden sm:inline-block font-sans text-xs uppercase tracking-[0.16em] font-semibold bg-cypress hover:bg-brick text-chalk px-5 py-3 transition-colors whitespace-nowrap"
+              className="hidden sm:inline-block font-sans text-xs uppercase tracking-[0.16em] font-semibold bg-oxblood hover:bg-oxblood-deep text-chalk border border-brass/45 px-5 py-3 transition-colors whitespace-nowrap"
             >
               {dict.reserveLabel}
             </Link>
@@ -298,7 +458,7 @@ export function SiteShell({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open full index"
-              className="font-sans text-xs uppercase tracking-[0.16em] font-semibold border border-ink/25 hover:border-ink px-3.5 py-3 text-ink transition-colors"
+              className="font-sans text-xs uppercase tracking-[0.16em] font-semibold border border-brass/35 hover:border-brass-light px-3.5 py-3 text-chalk transition-colors"
             >
               Index
             </button>
@@ -306,28 +466,31 @@ export function SiteShell({
         </div>
       </header>
 
-      {/* Full-Screen Index Overlay (Images only fetched when opened!) */}
+      {/* Full-Screen Index Overlay */}
       {drawerOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-[#161513] text-chalk flex flex-col justify-between p-6 sm:p-12 lg:p-16 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-imperial text-chalk flex flex-col justify-between p-6 sm:p-12 lg:p-16 overflow-y-auto"
         >
-          <div className="max-w-[1400px] w-full mx-auto flex items-center justify-between border-b border-white/15 pb-6">
-            <div>
-              <span className="font-sans text-[10px] uppercase tracking-[0.24em] text-sand/60 block">
-                {dict.orderLatin}
-              </span>
-              <span className="font-display text-2xl font-light">
-                {dict.brandMain}
-              </span>
+          <div className="max-w-[1400px] w-full mx-auto flex items-center justify-between border-b border-brass/25 pb-6">
+            <div className="flex items-center gap-4">
+              <ChiRhoEmblem className="w-7 h-7 text-brass-light shrink-0" />
+              <div>
+                <span className="font-sans text-[10px] uppercase tracking-[0.24em] text-brass-light/85 block">
+                  {dict.orderLatin}
+                </span>
+                <span className="font-display text-xl sm:text-2xl tracking-[0.04em] text-chalk">
+                  {dict.brandMain}
+                </span>
+              </div>
             </div>
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="font-sans text-xs uppercase tracking-[0.2em] border border-white/30 hover:border-white px-5 py-2.5 transition-colors"
+              className="font-sans text-xs uppercase tracking-[0.2em] border border-brass/35 hover:border-brass-light text-chalk px-5 py-2.5 transition-colors"
             >
-              ✕ {lang === "hu" ? "Bezárás" : lang === "pl" ? "Zamknij" : "Close"} (Esc)
+              ✕ {labels.closeLabel} (Esc)
             </button>
           </div>
 
@@ -341,14 +504,14 @@ export function SiteShell({
                   className="py-5 flex items-baseline justify-between gap-4 group"
                 >
                   <div className="flex items-baseline gap-6">
-                    <span className="font-mono text-xs text-brick">
-                      0{idx + 1}
+                    <span className="font-display text-sm text-brass-light w-7 shrink-0">
+                      {ROMAN_NUMERALS[idx]}
                     </span>
                     <div>
-                      <span className="font-display text-3xl sm:text-5xl font-light group-hover:italic group-hover:text-sand transition-all block">
+                      <span className="font-display text-2xl sm:text-4xl font-normal tracking-[0.02em] group-hover:text-brass-light transition-colors block">
                         {item.label}
                       </span>
-                      <span className="font-sans text-xs text-white/50 mt-1 block">
+                      <span className="font-sans text-xs text-white/55 mt-1 block">
                         {item.subtitle}
                       </span>
                     </div>
@@ -361,7 +524,7 @@ export function SiteShell({
             </nav>
 
             <div className="hidden lg:block lg:col-span-5">
-              <div className="relative overflow-hidden border border-white/15 bg-black aspect-[4/3]">
+              <div className="relative overflow-hidden border border-brass/35 bg-imperial-deep aspect-[4/3]">
                 <Image
                   src={hoveredDrawerImg}
                   alt=""
@@ -370,31 +533,31 @@ export function SiteShell({
                   className="object-cover opacity-90 transition-opacity duration-300"
                 />
               </div>
-              <p className="font-sans text-xs text-white/50 mt-3">
+              <p className="font-sans text-xs text-white/55 mt-3 tracking-wide">
                 {dict.locationLine} • +36 30 749 1379
               </p>
             </div>
           </div>
 
-          <div className="max-w-[1400px] w-full mx-auto border-t border-white/15 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans text-xs">
-            <div className="flex items-center gap-5 uppercase tracking-[0.18em]">
-              {(["hu", "en", "pl"] as const).map((c) => (
+          <div className="max-w-[1400px] w-full mx-auto border-t border-brass/25 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans text-xs">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 uppercase tracking-[0.16em]">
+              {LANGUAGES.map((l) => (
                 <Link
-                  key={c}
-                  href={switchLangHref(c)}
+                  key={l.code}
+                  href={switchLangHref(l.code)}
                   className={
-                    lang === c
-                      ? "text-white font-bold underline underline-offset-4 decoration-brick"
-                      : "text-white/55 hover:text-white"
+                    lang === l.code
+                      ? "text-brass-light font-bold underline underline-offset-4 decoration-brass"
+                      : "text-white/60 hover:text-chalk"
                   }
                 >
-                  {c === "hu" ? "Magyar" : c === "en" ? "English" : "Polski"}
+                  {l.nativeName}
                 </Link>
               ))}
             </div>
             <Link
               href={`/${lang}/contact#register`}
-              className="bg-brick hover:bg-brick-deep text-white text-center uppercase tracking-[0.18em] font-semibold px-7 py-3.5 transition-colors"
+              className="bg-oxblood hover:bg-oxblood-deep border border-brass/45 text-chalk text-center uppercase tracking-[0.18em] font-semibold px-7 py-3.5 transition-colors shrink-0"
             >
               {dict.reserveLabel} →
             </Link>
@@ -404,20 +567,21 @@ export function SiteShell({
 
       <main className="flex-1">{children}</main>
 
-      {/* Footer */}
-      <footer className="bg-[#161513] text-linen border-t border-rule mt-auto overflow-hidden">
+      {/* Matte Roman Obsidian Footer */}
+      <footer className="bg-imperial text-linen border-t border-brass/30 mt-auto overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-12 pt-16 lg:pt-24 pb-12">
-          <div className="grid md:grid-cols-12 gap-12 pb-16 border-b border-white/15">
+          <div className="grid md:grid-cols-12 gap-12 pb-16 border-b border-brass/20">
             <div className="md:col-span-5 space-y-4">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3.5">
                 <Image
                   src="/images/logo.jpeg"
                   alt="SVD"
                   width={32}
                   height={32}
-                  className="w-8 h-8 bg-white p-0.5 object-contain"
+                  className="w-8 h-8 bg-chalk p-0.5 border border-brass/40 object-contain"
                 />
-                <span className="font-sans text-xs uppercase tracking-[0.18em] text-linen/65">
+                <ChiRhoEmblem className="w-5 h-5 text-brass-light shrink-0" />
+                <span className="font-sans text-xs uppercase tracking-[0.18em] text-brass-light/85">
                   {dict.orderName}
                 </span>
               </div>
@@ -427,7 +591,7 @@ export function SiteShell({
             </div>
 
             <div className="md:col-span-3 space-y-3 font-sans">
-              <h3 className="text-[11px] uppercase tracking-[0.2em] text-linen/45 font-semibold">
+              <h3 className="text-[11px] uppercase tracking-[0.2em] text-brass-light/85 font-semibold">
                 Index
               </h3>
               <ul className="space-y-2 text-sm text-linen/85">
@@ -435,7 +599,7 @@ export function SiteShell({
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="hover:text-white hover:underline underline-offset-4"
+                      className="hover:text-brass-light hover:underline underline-offset-4"
                     >
                       {item.label}
                     </Link>
@@ -445,33 +609,33 @@ export function SiteShell({
             </div>
 
             <div className="md:col-span-4 space-y-3 font-sans text-sm">
-              <h3 className="text-[11px] uppercase tracking-[0.2em] text-linen/45 font-semibold">
+              <h3 className="text-[11px] uppercase tracking-[0.2em] text-brass-light/85 font-semibold">
                 {dict.addressTitle}
               </h3>
               <p className="text-linen/90">{dict.locationLine}</p>
               <div className="pt-1 space-y-1.5 text-linen/75">
                 <p>
-                  <span className="text-linen/45">{dict.directorLabel}: </span>
-                  <a href="tel:+36307491379" className="hover:text-white">
+                  <span className="text-linen/50">{dict.directorLabel}: </span>
+                  <a href="tel:+36307491379" className="hover:text-brass-light">
                     +36 30 749 1379
                   </a>{" "}
                   •{" "}
                   <a
                     href="mailto:szentarnold@verbita.hu"
-                    className="hover:text-white underline"
+                    className="hover:text-brass-light underline underline-offset-4"
                   >
                     szentarnold@verbita.hu
                   </a>
                 </p>
                 <p>
-                  <span className="text-linen/45">{dict.officeLabel}: </span>
-                  <a href="tel:+36307265312" className="hover:text-white">
+                  <span className="text-linen/50">{dict.officeLabel}: </span>
+                  <a href="tel:+36307265312" className="hover:text-brass-light">
                     +36 30 726 5312
                   </a>{" "}
                   •{" "}
                   <a
                     href="mailto:irodaszentarnold@gmail.com"
-                    className="hover:text-white underline"
+                    className="hover:text-brass-light underline underline-offset-4"
                   >
                     irodaszentarnold@gmail.com
                   </a>
@@ -482,20 +646,20 @@ export function SiteShell({
 
           <div
             aria-hidden="true"
-            className="py-8 border-b border-white/10 select-none overflow-hidden"
+            className="py-8 border-b border-brass/15 select-none overflow-hidden"
           >
-            <p className="font-display font-light text-[11vw] leading-[0.86] tracking-[-0.03em] text-white/[0.07] whitespace-nowrap">
-              Szent Arnold • Budatétény
+            <p className="font-display font-normal text-[6.8vw] leading-[0.9] tracking-[0.08em] text-brass/[0.08] whitespace-nowrap">
+              DOMUS SANCTI ARNOLDI • BUDAPEST
             </p>
           </div>
 
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-6 font-sans text-xs text-linen/55">
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-6 font-sans text-xs text-linen/60">
             <div className="flex flex-wrap items-center gap-6">
               <a
                 href="https://www.verbita.hu"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white underline underline-offset-4"
+                className="hover:text-brass-light underline underline-offset-4"
               >
                 verbita.hu
               </a>
@@ -503,7 +667,7 @@ export function SiteShell({
                 href="http://www.szentimre.verbita.hu/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white underline underline-offset-4"
+                className="hover:text-brass-light underline underline-offset-4"
               >
                 szentimre.verbita.hu
               </a>
@@ -511,7 +675,7 @@ export function SiteShell({
                 href="https://elza.szerzetesek.hu/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white underline underline-offset-4"
+                className="hover:text-brass-light underline underline-offset-4"
               >
                 elza.szerzetesek.hu
               </a>
@@ -519,7 +683,7 @@ export function SiteShell({
                 href="https://bizdramagad.hu/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white underline underline-offset-4"
+                className="hover:text-brass-light underline underline-offset-4"
               >
                 bizdramagad.hu
               </a>
@@ -529,7 +693,7 @@ export function SiteShell({
               href="/docs/adatkezelesi-tajekoztato.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white underline underline-offset-4"
+              className="hover:text-brass-light underline underline-offset-4"
             >
               {dict.gdprLabel}
             </a>

@@ -44,23 +44,39 @@ function ContactFormsInner({
 
   return (
     <div>
-      <section className="pt-12 sm:pt-20 pb-16 border-b border-rule bg-chalk">
-        <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
-          <div className="max-w-3xl space-y-3">
-            <p className="font-sans text-xs uppercase tracking-[0.2em] text-brick font-semibold">
+      <section className="relative overflow-hidden bg-imperial text-chalk border-b border-brass/30 pt-12 sm:pt-20 pb-14">
+        <Image
+          src="/images/orig-5972839.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover opacity-25"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0E0D0B]/95 via-[#0E0D0B]/80 to-[#0E0D0B]/65"
+        />
+        <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="max-w-3xl space-y-4">
+            <p className="font-sans text-xs uppercase tracking-[0.2em] text-brass-light font-semibold">
               {brandSub}
             </p>
-            <h1 className="font-display text-4xl sm:text-6xl font-light text-ink">
+            <h1 className="font-display text-4xl sm:text-5xl font-normal tracking-[0.015em] text-chalk leading-[1.08]">
               {contact.heading}
             </h1>
-            <p className="border-l-2 border-brick pl-4 font-sans text-sm text-ink font-medium pt-1">
+            <p className="border-l-2 border-brass pl-4 font-sans text-sm text-brass-light font-medium pt-1">
               {contact.gpsWarning}
             </p>
           </div>
+        </div>
+      </section>
 
-          <div className="grid md:grid-cols-3 gap-10 pt-6 border-t border-rule font-sans">
+      <section className="py-12 border-b border-rule bg-chalk">
+        <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="grid md:grid-cols-3 gap-10 font-sans">
             <div className="space-y-1.5">
-              <span className="text-[11px] uppercase tracking-[0.18em] text-brick font-semibold block">
+              <span className="text-[11px] uppercase tracking-[0.18em] text-oxblood font-semibold block">
                 {contact.addressTitle}
               </span>
               {contact.addressLines.map((line, i) => (
@@ -78,12 +94,12 @@ function ContactFormsInner({
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-[11px] uppercase tracking-[0.18em] text-brick font-semibold block">
+              <span className="text-[11px] uppercase tracking-[0.18em] text-oxblood font-semibold block">
                 {contact.directorLabel}
               </span>
               <a
                 href="tel:+36307491379"
-                className="block font-display text-2xl text-ink hover:text-brick"
+                className="block font-display text-2xl text-ink hover:text-oxblood"
               >
                 +36 30 749 1379
               </a>
@@ -102,12 +118,12 @@ function ContactFormsInner({
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-[11px] uppercase tracking-[0.18em] text-brick font-semibold block">
+              <span className="text-[11px] uppercase tracking-[0.18em] text-oxblood font-semibold block">
                 {contact.officeLabel}
               </span>
               <a
                 href="tel:+36307265312"
-                className="block font-display text-2xl text-ink hover:text-brick"
+                className="block font-display text-2xl text-ink hover:text-oxblood"
               >
                 +36 30 726 5312
               </a>
@@ -148,9 +164,9 @@ function ContactFormsInner({
                     setFormTab(tab.id);
                     setSubmitted(false);
                   }}
-                  className={`w-full py-3.5 text-left text-xs uppercase tracking-[0.16em] flex items-center justify-between transition-colors ${
+                  className={`w-full py-3.5 text-left text-xs uppercase tracking-[0.16em] flex items-center justify-between transition-all ${
                     formTab === tab.id
-                      ? "text-brick font-bold"
+                      ? "border-l-2 border-oxblood bg-chalk pl-4 pr-2 text-oxblood font-bold"
                       : "text-umber hover:text-ink"
                   }`}
                 >
@@ -161,10 +177,10 @@ function ContactFormsInner({
             </div>
           </div>
 
-          <div className="lg:col-span-8 bg-chalk border border-rule p-7 sm:p-12 font-sans">
+          <div className="lg:col-span-8 monograph-sheet border-t-2 border-t-oxblood p-7 sm:p-12 font-sans">
             {submitted ? (
               <div className="py-12 space-y-4">
-                <h3 className="font-display text-3xl text-cypress">
+                <h3 className="font-display text-3xl text-imperial">
                   {forms.fields.successTitle}
                 </h3>
                 <p className="text-sm text-umber max-w-xl leading-relaxed">
@@ -202,7 +218,7 @@ function ContactFormsInner({
                       id="cf-name"
                       type="text"
                       required
-                      className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-brick"
+                      className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-oxblood"
                     />
                   </div>
                   <div>
@@ -216,7 +232,7 @@ function ContactFormsInner({
                       id="cf-email"
                       type="email"
                       required
-                      className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-brick"
+                      className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-oxblood"
                     />
                   </div>
                   <div>
@@ -230,7 +246,7 @@ function ContactFormsInner({
                       id="cf-phone"
                       type="tel"
                       required
-                      className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-brick"
+                      className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-oxblood"
                     />
                   </div>
                 </div>
@@ -247,7 +263,7 @@ function ContactFormsInner({
                         </label>
                         <select
                           id="cf-prog"
-                          className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-brick"
+                          className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-oxblood"
                         >
                           {forms.fields.programOptions.map((opt, idx) => (
                             <option key={idx} value={opt}>
@@ -270,7 +286,7 @@ function ContactFormsInner({
                           max={100}
                           defaultValue={1}
                           required
-                          className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-brick"
+                          className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-oxblood"
                         />
                       </div>
                     </div>
@@ -287,7 +303,7 @@ function ContactFormsInner({
                           id="cf-arr"
                           type="date"
                           required
-                          className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-brick"
+                          className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-oxblood"
                         />
                       </div>
                       <div>
@@ -301,7 +317,7 @@ function ContactFormsInner({
                           id="cf-dep"
                           type="date"
                           required
-                          className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-brick"
+                          className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-oxblood"
                         />
                       </div>
                     </div>
@@ -317,7 +333,7 @@ function ContactFormsInner({
                         <input
                           id="cf-rooms"
                           type="text"
-                          className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-brick"
+                          className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-oxblood"
                         />
                       </div>
                       <div>
@@ -330,7 +346,7 @@ function ContactFormsInner({
                         <input
                           id="cf-meals"
                           type="text"
-                          className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-brick"
+                          className="w-full border-b border-rule bg-transparent py-2 text-sm text-ink focus:outline-none focus:border-oxblood"
                         />
                       </div>
                     </div>
@@ -480,7 +496,7 @@ function ContactFormsInner({
                     rows={3}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full border border-rule bg-linen/50 p-3 text-sm text-ink focus:outline-none focus:border-brick"
+                    className="w-full border border-rule bg-linen/50 p-3 text-sm text-ink focus:outline-none focus:border-oxblood"
                   />
                 </div>
 
@@ -491,7 +507,7 @@ function ContactFormsInner({
                     required
                     checked={gdprConsent}
                     onChange={(e) => setGdprConsent(e.target.checked)}
-                    className="mt-1 accent-cypress w-4 h-4"
+                    className="mt-1 accent-imperial w-4 h-4"
                   />
                   <label htmlFor="cf-gdpr" className="text-xs text-umber">
                     {forms.fields.gdprConsent}{" "}
@@ -499,7 +515,7 @@ function ContactFormsInner({
                       href="/docs/adatkezelesi-tajekoztato.pdf"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-brick underline font-semibold"
+                      className="text-oxblood underline font-semibold"
                     >
                       {forms.fields.gdprLinkText}
                     </a>
@@ -509,7 +525,7 @@ function ContactFormsInner({
 
                 <button
                   type="submit"
-                  className="bg-cypress hover:bg-brick text-chalk text-xs uppercase tracking-[0.18em] font-semibold px-9 py-4 transition-colors"
+                  className="bg-imperial hover:bg-oxblood text-chalk text-xs uppercase tracking-[0.18em] font-semibold px-9 py-4 transition-colors"
                 >
                   {formTab === "confession"
                     ? forms.fields.submitConfession
@@ -537,13 +553,13 @@ function ContactFormsInner({
                 href={BKK_TIMETABLE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-sans text-xs uppercase tracking-[0.15em] font-semibold text-brick editorial-link"
+                className="font-sans text-xs uppercase tracking-[0.15em] font-semibold text-oxblood editorial-link"
               >
                 {contact.bkkTimetableLabel} ↗
               </a>
             </div>
 
-            <p className="border-l-2 border-brick pl-4 font-sans text-sm text-ink">
+            <p className="border-l-2 border-oxblood pl-4 font-sans text-sm text-ink">
               {contact.bus150Warning}
             </p>
 
@@ -558,7 +574,7 @@ function ContactFormsInner({
                       href={BKK_TIMETABLE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-sans text-xs text-brick hover:underline shrink-0"
+                      className="font-sans text-xs text-oxblood hover:underline shrink-0"
                     >
                       BKK ↗
                     </a>
@@ -601,7 +617,7 @@ function ContactFormsInner({
                     <button
                       type="button"
                       onClick={() => setMapActive(true)}
-                      className="bg-ink hover:bg-brick text-chalk text-xs uppercase tracking-[0.16em] font-semibold px-5 py-3 transition-colors"
+                      className="bg-ink hover:bg-oxblood text-chalk text-xs uppercase tracking-[0.16em] font-semibold px-5 py-3 transition-colors"
                     >
                       {contact.loadMapBtn}
                     </button>
@@ -613,7 +629,7 @@ function ContactFormsInner({
                 href="https://maps.app.goo.gl/6U1q57qX1sYvevbK9"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs uppercase tracking-[0.16em] font-semibold text-brick editorial-link"
+                className="text-xs uppercase tracking-[0.16em] font-semibold text-oxblood editorial-link"
               >
                 {contact.openMaps} ↗
               </a>
@@ -632,9 +648,10 @@ function ContactFormsInner({
                   <Image
                     src="/images/partner-szentimre.png"
                     alt="Szent Imre"
-                    width={140}
-                    height={36}
+                    width={458}
+                    height={172}
                     className="h-9 w-auto object-contain"
+                    style={{ width: "auto" }}
                   />
                 </a>
                 <a
@@ -645,9 +662,10 @@ function ContactFormsInner({
                   <Image
                     src="/images/partner-elza.png"
                     alt="ELZA"
-                    width={140}
-                    height={36}
+                    width={183}
+                    height={49}
                     className="h-9 w-auto object-contain"
+                    style={{ width: "auto" }}
                   />
                 </a>
                 <a
@@ -658,9 +676,10 @@ function ContactFormsInner({
                   <Image
                     src="/images/partner-bizdramagad.png"
                     alt="Bízd Rá Magad"
-                    width={140}
-                    height={36}
-                    className="h-9 w-auto object-contain"
+                    width={206}
+                    height={41}
+                    className="h-8 w-auto object-contain"
+                    style={{ width: "auto" }}
                   />
                 </a>
               </div>

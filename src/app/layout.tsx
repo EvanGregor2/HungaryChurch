@@ -1,26 +1,24 @@
 import type { Metadata } from "next";
-import { Fraunces, Source_Serif_4, Plus_Jakarta_Sans } from "next/font/google";
+import { Cinzel, EB_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-// Variable fonts: 1 compact WOFF2 file per family instead of 12 separate weight files!
-const fraunces = Fraunces({
+const cinzel = Cinzel({
   subsets: ["latin", "latin-ext"],
-  style: ["normal", "italic"],
+  variable: "--font-cinzel",
   display: "swap",
-  variable: "--font-fraunces",
 });
 
-const sourceSerif = Source_Serif_4({
+const ebGaramond = EB_Garamond({
   subsets: ["latin", "latin-ext"],
   style: ["normal", "italic"],
+  variable: "--font-eb-garamond",
   display: "swap",
-  variable: "--font-source-serif",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin", "latin-ext"],
-  display: "swap",
   variable: "--font-jakarta",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -30,6 +28,9 @@ export const metadata: Metadata = {
   },
   description:
     "Názáret Missziósház és Szent Arnold Lelkigyakorlatos Ház Budapesten (1223 Budapest, Bajcsy-Zsilinszky u. 3–5.). Verbita lelkigyakorlatos és zarándokház.",
+  icons: {
+    icon: "/images/logo.jpeg",
+  },
 };
 
 export default function RootLayout({
@@ -40,9 +41,9 @@ export default function RootLayout({
   return (
     <html
       lang="hu"
-      className={`${fraunces.variable} ${sourceSerif.variable} ${jakarta.variable}`}
+      className={`${cinzel.variable} ${ebGaramond.variable} ${plusJakarta.variable}`}
     >
-      <body className="font-serif bg-linen text-ink paper-grain selection:bg-brick selection:text-chalk">
+      <body className="font-serif bg-linen text-ink paper-grain selection:bg-oxblood selection:text-chalk">
         {children}
       </body>
     </html>

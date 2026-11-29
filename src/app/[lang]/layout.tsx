@@ -1,10 +1,11 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import { SITE_CONTENT, Language } from "@/data/siteContent";
+import { SITE_CONTENT } from "@/data/siteContent";
+import { VALID_LANGS, isValidLang, type Language } from "@/data/languages";
 import { getShellDict } from "@/data/shellHelper";
 import { SiteShell } from "@/components/SiteShell";
 
-const VALID_LANGS: Language[] = ["hu", "en", "pl"];
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return VALID_LANGS.map((lang) => ({ lang }));
@@ -16,7 +17,7 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const l = (VALID_LANGS.includes(lang as Language) ? lang : "hu") as Language;
+  const l: Language = isValidLang(lang) ? lang : "hu";
   const t = SITE_CONTENT[l];
 
   return {
@@ -27,6 +28,11 @@ export async function generateMetadata({
         hu: "/",
         en: "/en",
         pl: "/pl",
+        de: "/de",
+        it: "/it",
+        es: "/es",
+        fr: "/fr",
+        sk: "/sk",
       },
     },
   };
@@ -40,7 +46,7 @@ export default async function LangLayout({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  if (!VALID_LANGS.includes(lang as Language)) {
+  if (!isValidLang(lang)) {
     notFound();
   }
 

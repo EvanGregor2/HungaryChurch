@@ -1,10 +1,23 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { SiteContent, Language } from "@/data/siteContent";
 import { Reveal, HouseSectionDiagram } from "@/components/EditorialCraft";
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI"] as const;
+
+const NEXT_CHAPTER_LABELS: Record<Language, string> = {
+  hu: "Következő fejezet",
+  en: "Next Chapter",
+  pl: "Następny rozdział",
+  de: "Nächstes Kapitel",
+  it: "Prossimo capitolo",
+  es: "Siguiente capítulo",
+  fr: "Chapitre suivant",
+  sk: "Ďalšia kapitola",
+};
 
 export function HouseClient({
   l,
@@ -24,6 +37,15 @@ export function HouseClient({
   const [activeFloorId, setActiveFloorId] = useState<string>("chapel");
   const [lightbox, setLightbox] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightbox]);
+
   const jumpToSpace = (id: string) => {
     setActiveFloorId(id);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -31,17 +53,29 @@ export function HouseClient({
 
   return (
     <div>
-      <section className="pt-12 sm:pt-20 pb-16 border-b border-rule bg-chalk">
-        <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+      <section className="relative overflow-hidden bg-imperial text-chalk border-b border-brass/30 pt-12 sm:pt-20 pb-16">
+        <Image
+          src="/images/orig-5833911.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover opacity-25"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0E0D0B]/95 via-[#0E0D0B]/80 to-[#0E0D0B]/65"
+        />
+        <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <p className="font-sans text-xs uppercase tracking-[0.2em] text-brick font-semibold">
+              <p className="font-sans text-xs uppercase tracking-[0.2em] text-brass-light font-semibold">
                 {brandSub}
               </p>
-              <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-light text-ink leading-[1.04]">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-normal tracking-[0.015em] text-chalk leading-[1.08]">
                 {spaces.heading}
               </h1>
-              <p className="text-[19px] text-umber max-w-2xl leading-relaxed pt-1">
+              <p className="text-[19px] text-chalk/80 max-w-2xl leading-relaxed pt-1">
                 {spaces.intro}
               </p>
 
@@ -51,10 +85,10 @@ export function HouseClient({
                     key={sp.id}
                     type="button"
                     onClick={() => jumpToSpace(sp.id)}
-                    className="text-ink/80 hover:text-brick transition-colors"
+                    className="text-chalk/85 hover:text-brass-light transition-colors"
                   >
-                    <span className="font-mono text-[10px] text-brick mr-1.5">
-                      0{i + 1}
+                    <span className="font-display text-[11px] text-brass-light mr-1.5">
+                      {ROMAN[i]}
                     </span>
                     {sp.name}
                   </button>
@@ -90,8 +124,8 @@ export function HouseClient({
                   <>
                     <Reveal className="grid lg:grid-cols-12 gap-8 items-end">
                       <div className="lg:col-span-6 space-y-2">
-                        <span className="font-mono text-xs text-brick uppercase tracking-widest block">
-                          0{index + 1} — {space.summary}
+                        <span className="font-display text-xs text-oxblood uppercase tracking-widest block">
+                          {ROMAN[index]} — {space.summary}
                         </span>
                         <h2 className="font-display text-3xl sm:text-5xl font-light text-ink">
                           {space.name}
@@ -105,21 +139,29 @@ export function HouseClient({
                     </Reveal>
 
                     <Reveal variant="mask">
-                      <button
-                        type="button"
-                        onClick={() => setLightbox(space.images[0])}
-                        className="curtain-frame block w-full border border-rule bg-ink text-left"
-                      >
-                        <Image
-                          src={space.images[0]}
-                          alt={space.name}
-                          width={1100}
-                          height={space.id === "chapel" ? 296 : 210}
-                          sizes="100vw"
-                          quality={82}
-                          className="w-full h-auto object-contain"
-                        />
-                      </button>
+                      <div className="bg-imperial p-3 sm:p-5 border border-brass/45 shadow-lg space-y-3">
+                        <button
+                          type="button"
+                          onClick={() => setLightbox(space.images[0])}
+                          className="curtain-frame block w-full border border-brass/30 bg-imperial-deep text-left"
+                        >
+                          <Image
+                            src={space.images[0]}
+                            alt={space.name}
+                            width={space.id === "chapel" ? 1100 : 1024}
+                            height={space.id === "chapel" ? 296 : 210}
+                            sizes="100vw"
+                            quality={82}
+                            className="w-full h-auto object-contain"
+                          />
+                        </button>
+                        <div className="flex items-center justify-between font-sans text-[10px] uppercase tracking-[0.18em] text-brass-light/85 px-1">
+                          <span>
+                            {ROMAN[index]} · {space.name} — {space.summary}
+                          </span>
+                          <span aria-hidden="true">↗</span>
+                        </div>
+                      </div>
                     </Reveal>
 
                     <Reveal className="grid lg:grid-cols-12 gap-10 items-start pt-2">
@@ -129,7 +171,7 @@ export function HouseClient({
                             key={nIdx}
                             className="py-3 border-b border-rule/80 text-sm text-ink flex items-baseline gap-3"
                           >
-                            <span className="text-brick">—</span>
+                            <span className="text-oxblood">—</span>
                             <span>{n}</span>
                           </div>
                         ))}
@@ -165,8 +207,8 @@ export function HouseClient({
                         isEven ? "lg:order-1" : "lg:order-2"
                       }`}
                     >
-                      <span className="font-mono text-xs text-brick uppercase tracking-widest block">
-                        0{index + 1} — {space.summary}
+                      <span className="font-display text-xs text-oxblood uppercase tracking-widest block">
+                        {ROMAN[index]} — {space.summary}
                       </span>
                       <h2 className="font-display text-3xl sm:text-5xl font-light text-ink leading-tight">
                         {space.name}
@@ -181,7 +223,7 @@ export function HouseClient({
                             key={nIdx}
                             className="py-2.5 border-b border-rule/80 text-sm text-ink flex items-baseline gap-3"
                           >
-                            <span className="text-brick">—</span>
+                            <span className="text-oxblood">—</span>
                             <span>{n}</span>
                           </div>
                         ))}
@@ -219,7 +261,13 @@ export function HouseClient({
                                   : "(min-width: 1024px) 28vw, 50vw"
                               }
                               quality={80}
-                              className="object-cover"
+                              className={`object-cover ${
+                                img.includes("room-bath")
+                                  ? "object-[50%_40%]"
+                                  : img.includes("room-1")
+                                  ? "object-[60%_60%]"
+                                  : "object-center"
+                              }`}
                             />
                           </button>
                         );
@@ -233,15 +281,11 @@ export function HouseClient({
         })}
       </div>
 
-      <section className="py-20 bg-cypress text-chalk">
+      <section className="py-20 bg-imperial text-chalk">
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
             <p className="font-sans text-[11px] uppercase tracking-[0.2em] text-sand/70">
-              {l === "hu"
-                ? "Következő fejezet"
-                : l === "pl"
-                ? "Następny rozdział"
-                : "Next Chapter"}
+              {NEXT_CHAPTER_LABELS[l]}
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-light mt-1">
               {programsHeading}
@@ -256,7 +300,7 @@ export function HouseClient({
             </Link>
             <Link
               href={`/${l}/contact#register`}
-              className="bg-brick hover:bg-brick-deep text-white px-7 py-4 text-xs uppercase tracking-[0.16em] font-semibold transition-colors"
+              className="bg-oxblood hover:bg-oxblood-deep text-white px-7 py-4 text-xs uppercase tracking-[0.16em] font-semibold transition-colors"
             >
               {navReserve} →
             </Link>
@@ -269,7 +313,7 @@ export function HouseClient({
           role="dialog"
           aria-modal="true"
           onClick={() => setLightbox(null)}
-          className="fixed inset-0 z-50 bg-black/92 flex items-center justify-center p-6"
+          className="fixed inset-0 z-50 bg-imperial-deep/95 flex items-center justify-center p-6"
         >
           <div className="max-w-5xl w-full space-y-3 text-right">
             <button
@@ -282,7 +326,7 @@ export function HouseClient({
             <img
               src={lightbox}
               alt=""
-              className="w-full max-h-[84vh] object-contain mx-auto"
+              className="w-full max-h-[84vh] object-contain mx-auto border border-brass/40"
             />
           </div>
         </div>

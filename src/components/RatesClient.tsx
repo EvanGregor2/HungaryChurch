@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { SiteContent, Language } from "@/data/siteContent";
 
 export function RatesClient({
@@ -113,29 +114,41 @@ export function RatesClient({
 
   return (
     <div>
-      <section className="pt-12 sm:pt-20 pb-14 border-b border-rule bg-chalk">
-        <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+      <section className="relative overflow-hidden bg-imperial text-chalk border-b border-brass/30 pt-12 sm:pt-20 pb-14">
+        <Image
+          src="/images/room-1.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover opacity-25"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0E0D0B]/95 via-[#0E0D0B]/80 to-[#0E0D0B]/65"
+        />
+        <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="max-w-2xl space-y-3">
-            <p className="font-sans text-xs uppercase tracking-[0.2em] text-brick font-semibold">
+            <p className="font-sans text-xs uppercase tracking-[0.2em] text-brass-light font-semibold">
               {pricing.effectiveDate}
             </p>
-            <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-light text-ink leading-[1.04]">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-normal tracking-[0.015em] text-chalk leading-[1.08]">
               {pricing.heading}
             </h1>
-            <p className="text-[19px] text-umber leading-relaxed pt-1">
+            <p className="text-[19px] text-chalk/80 leading-relaxed pt-1">
               {pricing.intro}
             </p>
           </div>
 
           <div className="space-y-2 font-sans shrink-0">
-            <div className="inline-flex border border-ink">
+            <div className="inline-flex border border-brass/50 bg-imperial-deep/60">
               <button
                 type="button"
                 onClick={() => setCurrency("HUF")}
                 className={`px-6 py-3 text-xs uppercase tracking-[0.16em] font-semibold transition-colors ${
                   currency === "HUF"
-                    ? "bg-ink text-chalk"
-                    : "bg-transparent text-ink hover:bg-sand"
+                    ? "bg-oxblood border-r border-brass/50 text-chalk"
+                    : "bg-transparent text-chalk/80 hover:text-brass-light"
                 }`}
               >
                 HUF (Ft)
@@ -145,14 +158,14 @@ export function RatesClient({
                 onClick={() => setCurrency("EUR")}
                 className={`px-6 py-3 text-xs uppercase tracking-[0.16em] font-semibold transition-colors ${
                   currency === "EUR"
-                    ? "bg-ink text-chalk"
-                    : "bg-transparent text-ink hover:bg-sand"
+                    ? "bg-oxblood border-l border-brass/50 text-chalk"
+                    : "bg-transparent text-chalk/80 hover:text-brass-light"
                 }`}
               >
                 EUR (€)
               </button>
             </div>
-            <p className="text-[11px] text-umber">
+            <p className="text-[11px] text-brass-light/85">
               {pricing.currencyToggleNote}
             </p>
           </div>
@@ -176,7 +189,7 @@ export function RatesClient({
                             {item.label}
                           </span>
                           <span className="hidden sm:block flex-1 min-w-[24px] leader-dots mx-3 h-4" />
-                          <span className="font-display text-xl font-normal text-cypress whitespace-nowrap">
+                          <span className="font-display text-xl font-normal text-imperial whitespace-nowrap">
                             {item.price}
                           </span>
                         </div>
@@ -200,7 +213,7 @@ export function RatesClient({
                             {item.label}
                           </span>
                           <span className="hidden sm:block flex-1 min-w-[24px] leader-dots mx-3 h-4" />
-                          <span className="font-display text-xl font-normal text-cypress whitespace-nowrap">
+                          <span className="font-display text-xl font-normal text-imperial whitespace-nowrap">
                             {item.price}
                           </span>
                         </div>
@@ -224,7 +237,7 @@ export function RatesClient({
                             {item.label}
                           </span>
                           <span className="hidden sm:block flex-1 min-w-[24px] leader-dots mx-3 h-4" />
-                          <span className="font-display text-xl font-normal text-cypress whitespace-nowrap">
+                          <span className="font-display text-xl font-normal text-imperial whitespace-nowrap">
                             {item.price}
                           </span>
                         </div>
@@ -235,7 +248,7 @@ export function RatesClient({
                     ))}
                   </div>
 
-                  <p className="mt-6 border-l-2 border-brick pl-4 font-sans text-sm text-brick font-medium">
+                  <p className="mt-6 border-l-2 border-oxblood pl-4 font-sans text-sm text-oxblood font-medium">
                     {pricing.huf.hallsWaiver}
                   </p>
                   <p className="mt-3 font-sans text-xs text-umber leading-relaxed">
@@ -257,7 +270,7 @@ export function RatesClient({
                             {item.label}
                           </span>
                           <span className="hidden sm:block flex-1 min-w-[24px] leader-dots mx-3 h-4" />
-                          <span className="font-display text-xl font-normal text-cypress whitespace-nowrap">
+                          <span className="font-display text-xl font-normal text-imperial whitespace-nowrap">
                             {item.price}
                           </span>
                         </div>
@@ -281,7 +294,7 @@ export function RatesClient({
                             {item.label}
                           </span>
                           <span className="hidden sm:block flex-1 min-w-[24px] leader-dots mx-3 h-4" />
-                          <span className="font-display text-xl font-normal text-cypress whitespace-nowrap">
+                          <span className="font-display text-xl font-normal text-imperial whitespace-nowrap">
                             {item.price}
                           </span>
                         </div>
@@ -292,7 +305,7 @@ export function RatesClient({
                     ))}
                   </div>
 
-                  <p className="mt-6 border-l-2 border-brick pl-4 font-sans text-sm text-umber">
+                  <p className="mt-6 border-l-2 border-oxblood pl-4 font-sans text-sm text-umber">
                     {pricing.eur.missionSupportNote}
                   </p>
                 </div>
@@ -300,7 +313,7 @@ export function RatesClient({
             )}
           </div>
 
-          <aside className="lg:col-span-5 lg:sticky lg:top-28 bg-chalk border border-rule p-7 sm:p-10 space-y-6 font-sans">
+          <aside className="lg:col-span-5 lg:sticky lg:top-28 monograph-sheet border-t-2 border-t-oxblood p-7 sm:p-10 space-y-6 font-sans">
             <div className="border-b border-rule pb-4">
               <h2 className="font-display text-2xl sm:text-3xl font-light text-ink">
                 {pricing.calculator.heading}
@@ -421,7 +434,7 @@ export function RatesClient({
                       type="checkbox"
                       checked={m.checked}
                       onChange={(e) => m.set(e.target.checked)}
-                      className="accent-cypress"
+                      className="accent-imperial"
                     />
                     <span>{m.label}</span>
                   </label>
@@ -472,39 +485,53 @@ export function RatesClient({
                 )}
 
                 {hall !== "none" && nights > 0 && (
-                  <p className="text-xs text-cypress font-medium">
+                  <p className="text-xs text-imperial font-medium">
                     {pricing.calculator.freeHallMessage}
                   </p>
                 )}
               </div>
             )}
 
-            <div className="pt-5 border-t border-ink space-y-3">
-              <div className="space-y-1 text-xs text-umber font-mono">
-                <div className="flex justify-between">
-                  <span>{pricing.huf.accommodationTitle.toUpperCase()}:</span>
-                  <span>{estimate.lodgingText}</span>
+            <div className="pt-5 border-t border-ink space-y-4">
+              <div className="bg-imperial text-chalk p-5 border border-brass/40 space-y-3">
+                <div className="space-y-1 text-xs text-chalk/70 font-mono border-b border-brass/20 pb-3">
+                  <div className="flex justify-between">
+                    <span>
+                      {(currency === "HUF"
+                        ? pricing.huf.accommodationTitle
+                        : pricing.eur.accommodationTitle
+                      ).toUpperCase()}
+                      :
+                    </span>
+                    <span className="text-chalk">{estimate.lodgingText}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>
+                      {(currency === "HUF"
+                        ? pricing.huf.mealsTitle
+                        : pricing.eur.mealsTitle
+                      ).toUpperCase()}
+                      :
+                    </span>
+                    <span className="text-chalk">{estimate.mealsText}</span>
+                  </div>
                 </div>
-                <div className="flex justify-between">
-                  <span>{pricing.huf.mealsTitle.toUpperCase()}:</span>
-                  <span>{estimate.mealsText}</span>
-                </div>
-              </div>
 
-              <div className="flex items-baseline justify-between pt-2 border-t border-rule">
-                <span className="text-xs uppercase tracking-[0.16em] font-semibold">
-                  {pricing.calculator.estimatedTotal} ({estimate.people})
-                </span>
-                <span className="font-display text-3xl text-brick">
-                  {estimate.text}
-                </span>
+                <div className="flex items-baseline justify-between pt-1">
+                  <span className="text-xs uppercase tracking-[0.16em] text-brass-light font-semibold">
+                    {pricing.calculator.estimatedTotal} ({estimate.people})
+                  </span>
+                  <span className="font-display text-3xl text-brass-light">
+                    {estimate.text}
+                  </span>
+                </div>
               </div>
               <p className="text-[11px] text-umber">
                 {pricing.calculator.taxNote}
               </p>
               <Link
                 href={`/${l}/contact${estimateQuery}`}
-                className="block w-full text-center bg-cypress hover:bg-brick text-chalk text-xs uppercase tracking-[0.16em] font-semibold py-4 transition-colors"
+                className="block w-full text-center bg-oxblood hover:bg-oxblood-deep border border-brass/45 text-chalk text-xs uppercase tracking-[0.16em] font-semibold py-4 transition-colors"
               >
                 {pricing.calculator.transferBtn} →
               </Link>

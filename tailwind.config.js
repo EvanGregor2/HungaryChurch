@@ -8,25 +8,31 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        linen: "#F5F1E8",
-        chalk: "#FAF8F3",
-        sand: "#EAE3D4",
-        rule: "#D4CBB8",
-        ink: "#1A1816",
-        umber: "#59534A",
-        brick: {
-          DEFAULT: "#944028",
-          deep: "#732E1B",
-          pale: "#F2E5DF",
+        linen: "#EAE2D3",
+        chalk: "#F5EFE4",
+        sand: "#DDD3C0",
+        rule: "#C6B9A1",
+        ink: "#171513",
+        umber: "#534C44",
+        brass: {
+          DEFAULT: "#B3904F",
+          light: "#D6BE8A",
+          hover: "#C5A25E",
+          deep: "#876A34",
         },
-        cypress: {
-          DEFAULT: "#273A2D",
-          deep: "#1B2920",
+        oxblood: {
+          DEFAULT: "#7A1B21",
+          deep: "#561116",
+          pale: "#F2E4E4",
+        },
+        imperial: {
+          DEFAULT: "#151311",
+          deep: "#0E0D0B",
         },
       },
       fontFamily: {
-        display: ["var(--font-fraunces)", "Georgia", "serif"],
-        serif: ["var(--font-source-serif)", "Georgia", "serif"],
+        display: ["var(--font-cinzel)", "Palatino Linotype", "Georgia", "serif"],
+        serif: ["var(--font-eb-garamond)", "Georgia", "serif"],
         sans: ["var(--font-jakarta)", "system-ui", "sans-serif"],
       },
     },
