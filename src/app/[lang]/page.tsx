@@ -252,7 +252,7 @@ export default async function HomePage({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-4 sm:inset-7 border border-brass/20 pointer-events-none z-[1]"
+          className="hidden sm:block absolute inset-7 border border-brass/20 pointer-events-none z-[1]"
         />
 
         <div className="relative z-10 w-full max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 pt-12 pb-12 sm:pt-16 sm:pb-14 my-auto grid lg:grid-cols-12 gap-12 lg:gap-14 items-center">
@@ -282,14 +282,14 @@ export default async function HomePage({
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 href={`/${l}/contact#register`}
-                className="bg-oxblood hover:bg-oxblood-deep text-chalk border border-brass/50 px-7 py-4 font-sans text-xs uppercase tracking-[0.18em] font-semibold transition-colors inline-flex items-center gap-3"
+                className="w-full sm:w-auto justify-center bg-oxblood hover:bg-oxblood-deep text-chalk border border-brass/50 px-7 py-4 font-sans text-xs uppercase tracking-[0.18em] font-semibold transition-colors inline-flex items-center gap-3"
               >
                 <span>{t.hero.primaryCta}</span>
                 <span aria-hidden="true">→</span>
               </Link>
               <Link
                 href={`/${l}/house`}
-                className="border border-brass/35 hover:border-brass-light text-chalk hover:text-brass-light px-7 py-4 font-sans text-xs uppercase tracking-[0.18em] font-semibold transition-colors inline-flex items-center gap-3"
+                className="w-full sm:w-auto justify-center border border-brass/35 hover:border-brass-light text-chalk hover:text-brass-light px-7 py-4 font-sans text-xs uppercase tracking-[0.18em] font-semibold transition-colors inline-flex items-center gap-3"
               >
                 <span>{copy.explore}</span>
                 <span aria-hidden="true">↗</span>

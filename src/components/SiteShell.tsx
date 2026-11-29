@@ -292,13 +292,13 @@ export function SiteShell({
         {/* Provenance Strip */}
         <div className="hidden md:block border-b border-white/10 bg-imperial-deep">
           <div className="max-w-[1400px] mx-auto px-6 lg:px-12 h-9 flex items-center justify-between font-sans text-[11px] tracking-[0.04em] text-chalk/70">
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-3.5 min-w-0">
               <ChiRhoEmblem className="w-4 h-4 text-brass-light shrink-0" />
-              <span className="font-semibold text-brass-light uppercase tracking-[0.14em]">
+              <span className="font-semibold text-brass-light uppercase tracking-[0.14em] whitespace-nowrap">
                 {dict.orderLatin}
               </span>
-              <span className="text-white/20">|</span>
-              <span>{dict.locationLine}</span>
+              <span className="hidden lg:inline text-white/20">|</span>
+              <span className="hidden lg:inline truncate">{dict.locationLine}</span>
             </div>
 
             <div className="flex items-center gap-6">
@@ -358,23 +358,23 @@ export function SiteShell({
         </div>
 
         {/* Main Architectural Obsidian Masthead */}
-        <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-6">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-6">
           <Link
             href={lang === "hu" ? "/" : `/${lang}`}
-            className="flex items-center gap-3.5 shrink-0 group"
+            className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 group"
           >
             <Image
               src="/images/logo.jpeg"
               alt="SVD"
               width={36}
               height={36}
-              className="w-9 h-9 bg-chalk p-0.5 border border-brass/40 object-contain shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 bg-chalk p-0.5 border border-brass/40 object-contain shrink-0"
             />
-            <div className="leading-none">
-              <span className="block font-display text-[19px] sm:text-[22px] font-normal tracking-[0.04em] text-chalk group-hover:text-brass-light transition-colors whitespace-nowrap">
+            <div className="leading-none min-w-0">
+              <span className="block font-display text-[14px] sm:text-[20px] xl:text-[22px] font-normal tracking-[0.03em] text-chalk group-hover:text-brass-light transition-colors truncate sm:whitespace-nowrap">
                 {dict.brandMain}
               </span>
-              <span className="block font-sans text-[10px] uppercase tracking-[0.18em] text-brass-light/70 mt-1 whitespace-nowrap">
+              <span className="hidden sm:block font-sans text-[10px] uppercase tracking-[0.18em] text-brass-light/70 mt-1 whitespace-nowrap">
                 {labels.headerSub}
               </span>
             </div>
@@ -402,7 +402,7 @@ export function SiteShell({
             })}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Mobile Language Dropdown */}
             <div ref={mobileLangRef} className="relative md:hidden">
               <button
@@ -421,7 +421,7 @@ export function SiteShell({
               {mobileLangOpen && (
                 <nav
                   aria-label="Language"
-                  className="absolute right-0 top-full mt-2 z-50 bg-imperial-deep border border-brass/40 shadow-2xl p-2 grid grid-cols-2 gap-1 min-w-[230px]"
+                  className="absolute right-0 top-full mt-2 z-50 bg-imperial-deep border border-brass/40 shadow-2xl p-2 grid grid-cols-2 gap-1 min-w-[230px] max-w-[calc(100vw-2rem)]"
                 >
                   {LANGUAGES.map((l) => {
                     const active = l.code === lang;
@@ -458,7 +458,7 @@ export function SiteShell({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open full index"
-              className="font-sans text-xs uppercase tracking-[0.16em] font-semibold border border-brass/35 hover:border-brass-light px-3.5 py-3 text-chalk transition-colors"
+              className="font-sans text-xs uppercase tracking-[0.16em] font-semibold border border-brass/35 hover:border-brass-light px-3 py-2.5 sm:px-3.5 sm:py-3 text-chalk transition-colors"
             >
               Index
             </button>
@@ -473,14 +473,14 @@ export function SiteShell({
           aria-modal="true"
           className="fixed inset-0 z-50 bg-imperial text-chalk flex flex-col justify-between p-6 sm:p-12 lg:p-16 overflow-y-auto"
         >
-          <div className="max-w-[1400px] w-full mx-auto flex items-center justify-between border-b border-brass/25 pb-6">
-            <div className="flex items-center gap-4">
+          <div className="max-w-[1400px] w-full mx-auto flex items-center justify-between gap-4 border-b border-brass/25 pb-6">
+            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
               <ChiRhoEmblem className="w-7 h-7 text-brass-light shrink-0" />
-              <div>
-                <span className="font-sans text-[10px] uppercase tracking-[0.24em] text-brass-light/85 block">
+              <div className="min-w-0">
+                <span className="font-sans text-[10px] uppercase tracking-[0.24em] text-brass-light/85 block truncate">
                   {dict.orderLatin}
                 </span>
-                <span className="font-display text-xl sm:text-2xl tracking-[0.04em] text-chalk">
+                <span className="font-display text-lg sm:text-2xl tracking-[0.04em] text-chalk leading-snug block">
                   {dict.brandMain}
                 </span>
               </div>
@@ -488,9 +488,10 @@ export function SiteShell({
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="font-sans text-xs uppercase tracking-[0.2em] border border-brass/35 hover:border-brass-light text-chalk px-5 py-2.5 transition-colors"
+              className="font-sans text-xs uppercase tracking-[0.2em] border border-brass/35 hover:border-brass-light text-chalk px-4 py-2.5 sm:px-5 transition-colors shrink-0"
             >
-              ✕ {labels.closeLabel} (Esc)
+              ✕ {labels.closeLabel}
+              <span className="hidden sm:inline"> (Esc)</span>
             </button>
           </div>
 
